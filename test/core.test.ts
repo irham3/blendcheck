@@ -1,0 +1,82 @@
+import { createUserKeyring, getPayAddressFromKeyring } from '@anomaorg/anoma-app-sdk'
+import bs58 from 'bs58'
+import { describe, expect, it } from 'vitest'
+import { parseAmount } from '../src/core/amount.ts'
+import { CALL_FORWARDER, ERC20_FORWARDER, TRANSFER_TOPIC } from '../src/core/chain.ts'
+import { crowdFor, groupByAmount, levelFor, splitIntoPopular } from '../src/core/crowd.ts'
+import { decodeFlow } from '../src/core/decode.ts'
+import { APP_REQUEST_URL, requestLink } from '../src/core/link.ts'
+import type { Flow } from '../src/core/types.ts'
+
+const TOKEN = '0x55d398326f99059ff775485246999027b3197955'
+const flow = (wallet: string, amount: string, extra: Partial<Flow> = {}): Flow => ({
+  tx: '0x1', block: 1, time: 1, token: TOKEN, direction: 'deposit', amount, wallet, kind: 'wallet', ...extra,
+})
+
+describe('crowd', () => {
+  const groups = groupByAmount(
+    [
+      flow('a', '10'),
+      flow('a', '10'),
+      flow('b', '10'),
+      flow('c', '3'),
+      flow('d', '3'),
+      flow('e', '10', { direction: 'withdraw' }),
+      flow('f', '10', { kind: 'swap' }),
+      flow('g', '10', { token: '0xother' }),
+    ],
+    TOKEN,
+  )
+
+  it('counts wallets, not transfers, and ignores swaps and other tokens', () => {
+    expect(crowdFor(groups, 10n)).toMatchObject({ depositors: 2, deposits: 3, withdrawals: 1 })
+    expect(crowdFor(groups, 7n).depositors).toBe(0)
+  })
+
+  it('grades an amount by who could be behind it', () => {
+    expect(levelFor('deposit', 0)).toBe('alone')
+    expect(levelFor('withdraw', 0)).toBe('unmatched')
+    expect(levelFor('withdraw', 1)).toBe('one')
+    expect(levelFor('withdraw', 4)).toBe('thin')
+    expect(levelFor('withdraw', 5)).toBe('crowd')
+  })
+
+  it('splits into shared amounts and keeps the rest shielded', () => {
+    const split = splitIntoPopular(groups, 24n)
+    expect(split.parts.map((part) => part.amount)).toEqual([10n, 10n, 3n])
+    expect(split.rest).toBe(1n)
+  })
+})
+
+describe('input', () => {
+  it('accepts amounts and rejects everything else', () => {
+    expect(parseAmount(' 1,5 ', 18)).toBe(1_500_000_000_000_000_000n)
+    for (const bad of ['', '0', '-1', '1e3', 'abc', '1.0000001']) expect(parseAmount(bad, 6)).toBeNull()
+  })
+})
+
+describe('decode', () => {
+  const topic = (address: string) => `0x${address.slice(2).padStart(64, '0')}`
+  const user = '0x1111111111111111111111111111111111111111'
+  const log = (from: string, to: string) => ({
+    address: TOKEN, topics: [TRANSFER_TOPIC, topic(from), topic(to)], data: '0x0a', transactionHash: '0x2',
+  })
+
+  it('reads direction and marks swap legs', () => {
+    const tokens = new Set([TOKEN])
+    expect(decodeFlow(log(user, ERC20_FORWARDER), 1, 2, tokens)).toMatchObject({ direction: 'deposit', wallet: user, amount: '10', kind: 'wallet' })
+    expect(decodeFlow(log(ERC20_FORWARDER, CALL_FORWARDER), 1, 2, tokens)).toMatchObject({ direction: 'withdraw', kind: 'swap' })
+    expect(decodeFlow(log(user, user), 1, 2, tokens)).toBeNull()
+  })
+})
+
+describe('request link', () => {
+  it('encodes address plus token and amount, and refuses a bad address', () => {
+    const address = getPayAddressFromKeyring(createUserKeyring(new Uint8Array(32).fill(7)))
+    const link = requestLink(address, 'USDT', '10')!
+    const bytes = bs58.decode(link.slice(APP_REQUEST_URL.length))
+    expect(bs58.encode(bytes.slice(0, 135))).toBe(address)
+    expect(new TextDecoder().decode(bytes.slice(135))).toBe('bsc:usdt|10')
+    expect(requestLink(`${address}1`, 'USDT', '10')).toBeNull()
+  })
+})
