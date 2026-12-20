@@ -11,6 +11,7 @@ import { byId, element } from './dom.ts'
 import { enter, gatherDots, revealTrace, startSmoothScroll } from './motion.ts'
 import { setUpPool } from './pool.ts'
 import { setUpRequest } from './request.ts'
+import { setUpStory } from './story.ts'
 import { showTrace } from './trace.ts'
 import { verdictFor } from './verdict.ts'
 
@@ -24,6 +25,9 @@ const form = byId<HTMLFormElement>('check')
 const amountInput = byId<HTMLInputElement>('amount')
 const tokenSelect = byId<HTMLSelectElement>('token')
 const result = byId('result')
+const followFigure = setUpStory()
+// Until something is typed, the story follows the real pair shown in the hero.
+const EXAMPLE = '0.5'
 let shown: { amount: string; symbol: string; wallets: number } | null = null
 const refreshLink = setUpRequest(() => shown)
 const drawPool = setUpPool(byId<HTMLCanvasElement>('pool'), byId<HTMLButtonElement>('pause'))
@@ -57,6 +61,11 @@ function check(): void {
   byId('amount-error').textContent = invalid ? 'Enter a number above zero, such as 2.5' : ''
   amountInput.setAttribute('aria-invalid', String(invalid))
   result.hidden = units === null
+  const subject = units ?? parseAmount(EXAMPLE, token.decimals)!
+  followFigure({
+    label: `${formatAmount(subject, token.decimals)} ${token.symbol}`,
+    wallets: crowdFor(groupByAmount(snapshot.flows, token.address), subject).depositors,
+  })
   drawPool(
     walletFlows.filter((flow) => flow.token === token.address),
     units,
