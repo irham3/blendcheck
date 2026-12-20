@@ -9,6 +9,7 @@ import { crowdFor, groupByAmount, levelFor, loneFigures, popularAmounts, splitIn
 import type { Direction, Snapshot, Token } from '../core/types.ts'
 import { byId, element } from './dom.ts'
 import { enter, gatherDots, revealTrace, startSmoothScroll } from './motion.ts'
+import { setUpPool } from './pool.ts'
 import { setUpRequest } from './request.ts'
 import { showTrace } from './trace.ts'
 import { verdictFor } from './verdict.ts'
@@ -25,6 +26,7 @@ const tokenSelect = byId<HTMLSelectElement>('token')
 const result = byId('result')
 let shown: { amount: string; symbol: string; wallets: number } | null = null
 const refreshLink = setUpRequest(() => shown)
+const drawPool = setUpPool(byId<HTMLCanvasElement>('pool'), byId<HTMLButtonElement>('pause'))
 
 const selectedToken = (): Token => tokens.find((token) => token.address === tokenSelect.value)!
 const direction = (): Direction => new FormData(form).get('direction') as Direction
@@ -55,6 +57,10 @@ function check(): void {
   byId('amount-error').textContent = invalid ? 'Enter a number above zero, such as 2.5' : ''
   amountInput.setAttribute('aria-invalid', String(invalid))
   result.hidden = units === null
+  drawPool(
+    walletFlows.filter((flow) => flow.token === token.address),
+    units,
+  )
   if (units === null) {
     shown = null
     refreshLink()

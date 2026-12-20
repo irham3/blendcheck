@@ -23,13 +23,13 @@
   </head>
   <body>
     <a class="skip" href="#amount">Skip to the amount check</a>
+    <div class="stage">
+    <canvas id="pool" aria-hidden="true"></canvas>
     <header class="masthead">
       <a class="brand" href="./"><svg class="mark" viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="19"/><circle cx="108.0" cy="64.0" r="19"/><circle cx="86.0" cy="102.1" r="19"/><circle cx="42.0" cy="102.1" r="19"/><circle cx="20.0" cy="64.0" r="19"/><circle cx="42.0" cy="25.9" r="19" class="accent"/><circle cx="86.0" cy="25.9" r="19"/></svg>Blendcheck</a>
       <a href="#how">How it works</a>
     </header>
-    <main>
-      <noscript><p class="error">Blendcheck reads its data with JavaScript. Turn it on to check an amount.</p></noscript>
-      <div class="hero">
+    <div class="hero">
       <div>
       <h1>Does your amount give you away?</h1>
       <p class="lede">AnomaPay hides what happens inside the pool. What goes in and what comes out is public on BNB Chain. Check a figure before you move it.</p>
@@ -50,15 +50,6 @@
       <p id="lone"></p>
       </div>
 
-      <section id="result" aria-live="polite" hidden>
-        <div id="field" class="field-of-dots" role="img"></div>
-        <p class="key muted"><span class="dot you" aria-hidden="true"></span>You <span class="dot" aria-hidden="true"></span>One wallet that deposited this figure</p>
-        <h2 id="headline"></h2>
-        <p id="detail"></p>
-        <p id="counts" class="muted"></p>
-        <p id="split" hidden></p>
-      </section>
-
       <figure id="trace" hidden aria-labelledby="trace-title">
         <h2 id="trace-title">What a watcher sees</h2>
         <ol class="ledger">
@@ -68,7 +59,20 @@
         </ol>
         <p id="trace-note" class="muted"></p>
       </figure>
-      </div>
+      <p class="legend">Behind this: every public transfer of the chosen token, one line per figure. Deposits run into the hatched pool, withdrawals run out. <button id="pause" type="button">Pause background</button></p>
+    </div>
+    </div>
+    <main>
+      <noscript><p class="error">Blendcheck reads its data with JavaScript. Turn it on to check an amount.</p></noscript>
+      <section id="result" aria-live="polite" hidden>
+        <div id="field" class="field-of-dots" role="img"></div>
+        <p class="key muted"><span class="dot you" aria-hidden="true"></span>You <span class="dot" aria-hidden="true"></span>One wallet that deposited this figure</p>
+        <h2 id="headline"></h2>
+        <p id="detail"></p>
+        <p id="counts" class="muted"></p>
+        <p id="split" hidden></p>
+      </section>
+
 
       <section aria-labelledby="shared-title">
         <h2 id="shared-title">Amounts with company</h2>
