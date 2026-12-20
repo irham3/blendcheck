@@ -2,6 +2,8 @@
 
 Check whether an amount stands out before you move it in or out of AnomaPay on BNB Chain.
 
+Live: https://irham3.github.io/blendcheck/
+
 AnomaPay hides what happens inside its pool. The token, amount and wallet on the way in and on the way out are public. If you deposit 137.42 USDT and later withdraw 137.42 USDT, anyone can pair the two. Blendcheck reads that public record and tells you how many wallets have deposited exactly your figure.
 
 At the first snapshot (20 December 2026), 9 of the 11 distinct USDT figures deposited since the current forwarder went live had come from a single wallet.
