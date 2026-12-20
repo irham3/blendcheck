@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blendcheck: does your AnomaPay amount stand out?</title>
+    <meta name="description" content="Check an amount against AnomaPay's public BNB Chain history before you deposit or withdraw. See how many wallets have moved exactly that figure." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Blendcheck: does your AnomaPay amount stand out?" />
+    <meta property="og:description" content="AnomaPay hides what happens inside the pool. The amounts going in and out stay public. Check yours first." />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/ui/main.ts"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <span class="brand"><span class="you" aria-hidden="true"></span>Blendcheck</span>
+      <a href="#how">How it works</a>
+    </header>
+    <main>
+      <h1>Does your amount give you away?</h1>
+      <p class="lede">AnomaPay hides what happens inside the pool. What goes in and what comes out is public on BNB Chain. Check a figure before you move it.</p>
+
+      <form id="check" novalidate>
+        <fieldset class="direction">
+          <legend>I want to</legend>
+          <label><input type="radio" name="direction" value="withdraw" checked /><span>Withdraw</span></label>
+          <label><input type="radio" name="direction" value="deposit" /><span>Deposit</span></label>
+        </fieldset>
+        <label class="field">Amount<input id="amount" name="amount" inputmode="decimal" autocomplete="off" aria-describedby="amount-error" /></label>
+        <label class="field">Token<select id="token" name="token"></select></label>
+        <p id="amount-error" class="error" role="alert"></p>
+      </form>
+
+      <section id="result" aria-live="polite" hidden>
+        <div id="field" class="field-of-dots" role="img"></div>
+        <h2 id="headline"></h2>
+        <p id="detail"></p>
+        <p id="counts" class="muted"></p>
+        <p id="split" hidden></p>
+      </section>
+
+      <section aria-labelledby="shared-title">
+        <h2 id="shared-title">Amounts with company</h2>
+        <p id="lone"></p>
+        <p class="muted">Figures that more than one wallet has deposited. Pick one to check it.</p>
+        <ul id="shared" class="amounts"></ul>
+      </section>
+
+      <section aria-labelledby="request-title">
+        <h2 id="request-title">Ask to be paid that amount</h2>
+        <p>A payment inside AnomaPay is private. The figure shows up when you later withdraw it, so ask for one you can take out without standing out. Paste your pay address to get a request link for the amount above.</p>
+        <label class="field wide">Your pay address<input id="address" autocomplete="off" spellcheck="false" aria-describedby="link-status" /></label>
+        <p id="link-status" role="status" class="muted"></p>
+        <p><a id="link" hidden rel="noreferrer" target="_blank">Open the request in AnomaPay</a> <button id="copy" type="button" hidden>Copy link</button></p>
+      </section>
+
+      <section id="how" aria-labelledby="how-title">
+        <h2 id="how-title">How it works, and what it cannot tell you</h2>
+        <p>Blendcheck reads every token transfer into and out of AnomaPay's forwarder contract on BNB Chain. Someone watching the chain sees the same list and can pair a withdrawal with a deposit of the same figure.</p>
+        <ul>
+          <li>A matching amount is a hint, not proof. Money can move privately inside the pool before it comes out.</li>
+          <li>Amounts that add up to a deposit, or a withdrawal minutes after it, can still link you. Blendcheck only checks exact figures.</li>
+          <li>Swap legs and the move from the older forwarder are left out, and so is history before that move.</li>
+          <li>Nothing you type leaves this page. There is no wallet connection and no server.</li>
+        </ul>
+        <p id="source" class="muted"></p>
+      </section>
+    </main>
+  </body>
+</html>
