@@ -1,37 +1,74 @@
-# <img src="docs/brand/mark.svg" width="32" alt="" /> Blendcheck
+![Blendcheck: does your amount give you away?](public/og.png)
+
+# <img src="docs/brand/mark.svg" width="28" alt="" /> Blendcheck
 
 Check whether an amount stands out before you move it in or out of AnomaPay on BNB Chain.
 
-Live: https://irham3.github.io/blendcheck/
+[![Build and deploy](https://github.com/irham3/blendcheck/actions/workflows/pages.yml/badge.svg)](https://github.com/irham3/blendcheck/actions/workflows/pages.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+Live: **https://irham3.github.io/blendcheck/** (no wallet, no account). Demo video: not recorded yet.
+
+![A withdrawal of 7.42 USDT that nobody deposited, with shared figures suggested instead](docs/result.png)
+
+## The problem
 
 AnomaPay hides what happens inside its pool. The token, amount and wallet on the way in and on the way out stay public. Deposit 137.42 USDT, withdraw 137.42 USDT later, and anyone can pair the two.
 
-![A lonely withdrawal of 7.42 USDT and the shared figures suggested instead](docs/result.png)
+```mermaid
+pie showData title USDT figures deposited, by how many wallets used them (20 Dec 2026)
+  "One wallet only" : 9
+  "Two or more wallets" : 2
+```
 
-## Try it
+Source: transfers of AnomaPay's forwarder on BNB Chain since the current forwarder went live, stored in [data/flows.json](data/flows.json). The live site recomputes this as data arrives.
 
-Open the [live site](https://irham3.github.io/blendcheck/). No wallet or account is needed.
+## Try it in a minute
 
-- [Depositing 3 USDT](https://irham3.github.io/blendcheck/#token=USDT&direction=deposit&amount=3): other wallets have used this figure.
-- [Withdrawing 7.42 USDT](https://irham3.github.io/blendcheck/#token=USDT&direction=withdraw&amount=7.42): nobody deposited it, and you get shared figures that cover it.
+- [Deposit 3 USDT](https://irham3.github.io/blendcheck/#token=USDT&direction=deposit&amount=3): other wallets have used this figure.
+- [Withdraw 7.42 USDT](https://irham3.github.io/blendcheck/#token=USDT&direction=withdraw&amount=7.42): nobody deposited it, and the page suggests shared figures that cover it.
+- Scroll to "Follow … through the pool" and switch between "A watcher" and "You".
 
-The data moves, so the counts you see may differ from today's. At the first snapshot (20 December 2026), 9 of the 11 distinct USDT figures deposited since the current forwarder went live had come from a single wallet.
+Counts move as the pool is used.
 
-The page also lists figures used by more than one wallet and builds an AnomaPay request link for a figure from your pay address.
+## What a watcher sees, and what you know
+
+| Step | A watcher reading BNB Chain | You |
+|---|---|---|
+| Deposit | Your wallet, the token, the amount | The same |
+| Inside the pool | Nothing about who holds what | Your shielded balance |
+| Withdraw | The receiving wallet, the token, the amount | Which deposit it came from |
+| Matching | How many wallets deposited that figure | Which of them is you |
+
+Blendcheck adds the last row before you act.
 
 ## How it works
 
 ```mermaid
-flowchart LR
-  A[Your wallet] -- deposit, public --> F[AnomaPay forwarder on BNB Chain]
-  F --> P[(Shielded pool, private)]
-  P --> F
-  F -- withdrawal, public --> B[A wallet]
-  F -. transfers read .-> D[data/flows.json]
-  D --> C[Blendcheck in your browser]
+sequenceDiagram
+  participant W as Your wallet
+  participant F as AnomaPay forwarder (BNB Chain)
+  participant J as data/flows.json
+  participant B as Blendcheck (your browser)
+  W->>F: deposit (public)
+  Note over F: shielded pool (private)
+  F->>W: withdrawal (public)
+  J->>J: daily job reads new forwarder transfers
+  B->>J: ships with the site
+  Note over B: groups deposits by exact figure and counts wallets
 ```
 
-The amount you type is compared in your browser. It is kept in the URL fragment so you can share a check, and browsers do not send fragments to servers. Your pay address is not stored anywhere.
+The amount you type is compared in your browser. It is kept in the URL fragment so you can share a check, and browsers do not send fragments to servers. The pay address is not stored.
+
+## Real and not real
+
+| Part | Status |
+|---|---|
+| Pool data | Real BNB Chain mainnet transfers, checkable with `npm run data:verify` |
+| Amount grading | Computed from that data, exact figures only |
+| "A wallet" diagram in the scroll story | An illustration of the steps. The figure and wallet count in it are real |
+| Request link | Built in the browser. Not yet tried against a signed-in AnomaPay account |
+| Shielded transfers | Not read. They are private |
 
 ## Run it
 
@@ -40,50 +77,41 @@ Needs Node 22 or later.
 ```sh
 npm install
 npm run dev
+npm test && npm run lint && npm run build
 ```
 
-```sh
-npm test
-npm run lint
-npm run build
-```
+## Data and addresses
 
-## The data
+| What | BNB Smart Chain mainnet |
+|---|---|
+| AnomaPay ERC-20 forwarder | [`0x4902fdf89caa9f5957892367fe6ef2fa65daa607`](https://bscscan.com/address/0x4902fdf89caa9f5957892367fe6ef2fa65daa607) |
+| Swap forwarder | [`0xd6809e7fee86a353986ddda268d081559b722bcc`](https://bscscan.com/address/0xd6809e7fee86a353986ddda268d081559b722bcc) |
+| Older forwarder | [`0xde6a308ed57af26bff059e6c550bd4908ac1840e`](https://bscscan.com/address/0xde6a308ed57af26bff059e6c550bd4908ac1840e) |
 
-The forwarder address is on [BscScan](https://bscscan.com/address/0x4902fdf89caa9f5957892367fe6ef2fa65daa607#tokentxns). `data/flows.json` holds every ERC-20 transfer into or out of AnomaPay's forwarder `0x4902fdf89caa9f5957892367fe6ef2fa65daa607` on BNB Chain: tx hash, block, time, token, direction, amount and the public counterparty.
+Blendcheck deploys no contract and sends no transaction. Each row of [data/flows.json](data/flows.json) carries its transaction hash. None is highlighted here, to avoid pointing at one person.
 
 ```sh
 npm run data:verify   # re-read every stored row from a public RPC and compare
 npm run data:update   # append newer blocks from the SQD public portal
 ```
 
-The public portal rate-limits. The updater saves after each slice, so rerun it if it stops. The first snapshot was built from the transaction list on BscScan (178 rows, the count BscScan showed), with each row read from RPC receipts.
+The portal rate-limits. The updater saves after each slice, so rerun it if it stops. `BSC_RPC_URL` overrides the RPC ([.env.example](.env.example)).
 
 ## How AnomaPay is used
 
-- The product is about AnomaPay's own pool: the forwarder address, token list and swap forwarder come from the live AnomaPay configuration.
-- `@anomaorg/anoma-app-sdk` validates the pay address for request links. The link format (`/personal/pay/<base58>`) was read from the anomapay.app bundle and is not a documented API. It has not been tried with a signed-in account yet.
-- Blendcheck does not create, sign or send AnomaPay transactions.
+The tool is about AnomaPay's own pool. Forwarder addresses and the token list come from the live AnomaPay configuration. `@anomaorg/anoma-app-sdk` validates the pay address for request links. The link format (`/personal/pay/<base58>`) was read from the anomapay.app bundle and is not a documented API.
 
-## What is real and what is not
-
-| Part | Status |
-|---|---|
-| Pool data | Real BNB Chain mainnet transfers, re-checkable with `npm run data:verify` |
-| Amount grading | Computed from that data, exact figures only |
-| Request link | Built locally. Not yet tested against a live account |
-| Shielded transfers | Not read. They are private and Blendcheck does not try to see them |
-
-## Limits
+## Privacy limits
 
 - A matching amount is a hint, not proof. Funds can move privately inside the pool before they leave.
-- Sums are not detected. Two withdrawals that add up to one deposit can still be linked.
-- Timing is not scored.
+- Sums and timing are not scored.
 - History before the move to the current forwarder (November 2026) is not counted.
 - Swap legs and the migration from the older forwarder are excluded.
-- The thresholds (one wallet, under five, five or more) are a plain rule of thumb, not a privacy guarantee.
-- AnomaPay has no testnet, so all data is mainnet data.
+- One wallet, under five, five or more is a rule of thumb, not a privacy guarantee.
+- AnomaPay has no testnet, so the data is mainnet data.
 
-## Licence
+More: [threat model](THREAT-MODEL.md), [track requirements](docs/submission.md), [security](SECURITY.md).
 
-MIT
+## License
+
+[MIT](LICENSE)
