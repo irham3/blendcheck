@@ -33,7 +33,8 @@ export function revealTrace(ledger: HTMLElement): void {
 export function gatherDots(dots: Element[]): void {
   gsap.killTweensOf(dots)
   if (reduced.matches || dots.length === 0) return
-  gsap.fromTo(dots, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: 'power2.out', stagger: { amount: 0.4 } })
+  gsap.set(dots, { scale: 0, opacity: 0 })
+  gsap.to(dots, { scale: 1, opacity: 1, duration: 0.3, ease: 'power2.out', stagger: { amount: 0.4 } })
 }
 
 /** Motion owns the verdict text. */

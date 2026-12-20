@@ -40,14 +40,19 @@
           <label><input type="radio" name="direction" value="withdraw" checked /><span>Withdraw</span></label>
           <label><input type="radio" name="direction" value="deposit" /><span>Deposit</span></label>
         </fieldset>
-        <label class="field">Amount<input id="amount" name="amount" inputmode="decimal" autocomplete="off" placeholder="e.g. 2.5…" aria-describedby="amount-error" /></label>
-        <label class="field">Token<select id="token" name="token"></select></label>
+        <div class="figure">
+          <label class="field">Amount<input id="amount" name="amount" inputmode="decimal" autocomplete="off" placeholder="e.g. 2.5…" aria-describedby="amount-error" /></label>
+          <label class="field">Token<select id="token" name="token"></select></label>
+        </div>
         <p id="amount-error" class="error" role="alert"></p>
       </form>
+      <p class="examples">Try <button type="button" data-try="3">3</button> <button type="button" data-try="7.42">7.42</button> <button type="button" data-try="0.5">0.5</button> USDT</p>
+      <p id="lone"></p>
       </div>
 
       <section id="result" aria-live="polite" hidden>
         <div id="field" class="field-of-dots" role="img"></div>
+        <p class="key muted"><span class="dot you" aria-hidden="true"></span>You <span class="dot" aria-hidden="true"></span>One wallet that deposited this figure</p>
         <h2 id="headline"></h2>
         <p id="detail"></p>
         <p id="counts" class="muted"></p>
@@ -67,7 +72,6 @@
 
       <section aria-labelledby="shared-title">
         <h2 id="shared-title">Amounts with company</h2>
-        <p id="lone"></p>
         <p class="muted">Figures that more than one wallet has deposited. Pick one to check it.</p>
         <ul id="shared" class="amounts"></ul>
       </section>

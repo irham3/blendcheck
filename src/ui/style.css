@@ -75,3 +75,15 @@ section:not(#result) > p, section > ul:not(.amounts) { max-width: 40rem; }
 .amounts { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
 .amounts button { width: 100%; display: flex; justify-content: space-between; gap: 16px; overflow-wrap: anywhere; text-align: left; }
 .amounts button:hover { border-color: var(--muted); }
+.figure { display: flex; flex-basis: 100%; }
+.figure .field:first-child { flex: 1; }
+.figure .field:last-child { flex: 0 0 8rem; }
+.figure input { border-radius: 8px 0 0 8px; width: 100%; }
+.figure select { border-radius: 0 8px 8px 0; border-left: 0; }
+.examples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0; color: var(--muted); }
+.examples button { min-width: 44px; padding: 10px 12px; }
+.examples button:hover { border-color: var(--muted); }
+.key { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.key .dot { flex: none; width: 10px; height: 10px; }
+.key .dot:not(.you) { margin-left: 8px; }
+#lone { font-weight: 600; margin: 0; }

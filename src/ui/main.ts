@@ -5,7 +5,7 @@ import snapshotData from '../../data/flows.json'
 import tokenData from '../../data/tokens.json'
 import { formatAmount, parseAmount } from '../core/amount.ts'
 import { ERC20_FORWARDER } from '../core/chain.ts'
-import { CROWD_MIN, crowdFor, groupByAmount, levelFor, loneFigures, popularAmounts, splitIntoPopular, type AmountCrowd } from '../core/crowd.ts'
+import { crowdFor, groupByAmount, levelFor, loneFigures, popularAmounts, splitIntoPopular, type AmountCrowd } from '../core/crowd.ts'
 import type { Direction, Snapshot, Token } from '../core/types.ts'
 import { byId, element } from './dom.ts'
 import { enter, gatherDots, revealTrace, startSmoothScroll } from './motion.ts'
@@ -41,7 +41,7 @@ function drawDots(wallets: number, label: string): void {
 function showSplit(groups: Map<bigint, AmountCrowd>, units: bigint, token: Token): void {
   const note = byId('split')
   const { parts, rest } = splitIntoPopular(groups, units)
-  note.hidden = direction() !== 'withdraw' || parts.length === 0 || crowdFor(groups, units).depositors >= CROWD_MIN
+  note.hidden = direction() !== 'withdraw' || parts.length === 0 || crowdFor(groups, units).depositors >= 2
   if (note.hidden) return
   const list = parts.map((part) => formatAmount(part.amount, token.decimals)).join(' + ')
   const kept = rest > 0n ? ` and leave ${formatAmount(rest, token.decimals)} shielded` : ''
@@ -137,6 +137,16 @@ form.addEventListener('input', () => {
   listShared()
   check()
 })
+for (const button of document.querySelectorAll<HTMLButtonElement>('[data-try]')) {
+  button.addEventListener('click', () => {
+    const usdt = tokens.find((token) => token.symbol === 'USDT')
+    if (usdt) tokenSelect.value = usdt.address
+    amountInput.value = button.dataset.try ?? ''
+    saveState()
+    listShared()
+    check()
+  })
+}
 restoreState()
 listShared()
 check()
