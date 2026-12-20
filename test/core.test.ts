@@ -3,7 +3,7 @@ import bs58 from 'bs58'
 import { describe, expect, it } from 'vitest'
 import { parseAmount } from '../src/core/amount.ts'
 import { CALL_FORWARDER, ERC20_FORWARDER, LEGACY_FORWARDER, TRANSFER_TOPIC } from '../src/core/chain.ts'
-import { crowdFor, groupByAmount, levelFor, splitIntoPopular } from '../src/core/crowd.ts'
+import { crowdFor, groupByAmount, levelFor, splitIntoPopular, exposedPair } from '../src/core/crowd.ts'
 import { decodeFlow } from '../src/core/decode.ts'
 import { APP_REQUEST_URL, requestLink } from '../src/core/link.ts'
 import type { Flow } from '../src/core/types.ts'
@@ -84,5 +84,14 @@ describe('request link', () => {
     expect(bs58.encode(bytes.slice(0, 135))).toBe(address)
     expect(new TextDecoder().decode(bytes.slice(135))).toBe('bsc:usdt|10')
     expect(requestLink(`${address}1`, 'USDT', '10')).toBeNull()
+  })
+})
+
+describe('exposedPair', () => {
+  const flow = (direction: 'deposit' | 'withdraw', wallet: string, time: number) => ({ tx: `${time}`, block: time, time, token: 't', direction, amount: '7', wallet, kind: 'wallet' as const })
+
+  it('pairs a lone deposit with a later withdrawal only', () => {
+    expect(exposedPair([flow('deposit', 'a', 1), flow('withdraw', 'b', 2)], 't')).not.toBeNull()
+    expect(exposedPair([flow('deposit', 'a', 1), flow('deposit', 'c', 2), flow('withdraw', 'b', 3)], 't')).toBeNull()
   })
 })

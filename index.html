@@ -10,16 +10,27 @@
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Blendcheck: does your AnomaPay amount stand out?" />
     <meta property="og:description" content="AnomaPay hides what happens inside the pool. The amounts going in and out stay public. Check yours first." />
+    <meta property="og:image" content="https://irham3.github.io/blendcheck/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#151514" media="(prefers-color-scheme: dark)" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <script type="module" src="/src/ui/main.ts"></script>
   </head>
   <body>
+    <a class="skip" href="#amount">Skip to the amount check</a>
+    <div class="stage">
+    <canvas id="pool" aria-hidden="true"></canvas>
     <header class="masthead">
-      <span class="brand"><span class="you" aria-hidden="true"></span>Blendcheck</span>
+      <a class="brand" href="./"><svg class="mark" viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="19"/><circle cx="108.0" cy="64.0" r="19"/><circle cx="86.0" cy="102.1" r="19"/><circle cx="42.0" cy="102.1" r="19"/><circle cx="20.0" cy="64.0" r="19"/><circle cx="42.0" cy="25.9" r="19" class="accent"/><circle cx="86.0" cy="25.9" r="19"/></svg>Blendcheck</a>
       <a href="#how">How it works</a>
     </header>
-    <main>
+    <div class="hero">
+      <div>
       <h1>Does your amount give you away?</h1>
       <p class="lede">AnomaPay hides what happens inside the pool. What goes in and what comes out is public on BNB Chain. Check a figure before you move it.</p>
 
@@ -29,22 +40,68 @@
           <label><input type="radio" name="direction" value="withdraw" checked /><span>Withdraw</span></label>
           <label><input type="radio" name="direction" value="deposit" /><span>Deposit</span></label>
         </fieldset>
-        <label class="field">Amount<input id="amount" name="amount" inputmode="decimal" autocomplete="off" aria-describedby="amount-error" /></label>
-        <label class="field">Token<select id="token" name="token"></select></label>
+        <div class="figure">
+          <label class="field">Amount<input id="amount" name="amount" inputmode="decimal" autocomplete="off" placeholder="e.g. 2.5…" aria-describedby="amount-error" /></label>
+          <label class="field">Token<select id="token" name="token"></select></label>
+        </div>
         <p id="amount-error" class="error" role="alert"></p>
       </form>
+      <p class="examples">Try <button type="button" data-try="3">3</button> <button type="button" data-try="7.42">7.42</button> <button type="button" data-try="0.5">0.5</button> USDT</p>
+      <p id="lone"></p>
+      </div>
 
       <section id="result" aria-live="polite" hidden>
         <div id="field" class="field-of-dots" role="img"></div>
+        <p class="key muted"><span><span class="dot you" aria-hidden="true"></span>You</span><span><span class="dot" aria-hidden="true"></span>One wallet that deposited this figure</span></p>
         <h2 id="headline"></h2>
         <p id="detail"></p>
         <p id="counts" class="muted"></p>
         <p id="split" hidden></p>
       </section>
+      <p class="legend">Behind this: every public transfer of the chosen token, one line per figure. Deposits run into the hatched pool, withdrawals run out. <button id="pause" type="button">Pause background</button></p>
+    </div>
+    </div>
+    <main>
+      <noscript><p class="error">Blendcheck reads its data with JavaScript. Turn it on to check an amount.</p></noscript>
+
+
+      <figure id="trace" hidden aria-labelledby="trace-title">
+        <h2 id="trace-title">What a watcher sees</h2>
+        <ol class="ledger">
+          <li id="trace-in"></li>
+          <li class="pool">Inside AnomaPay: hidden</li>
+          <li id="trace-out"></li>
+        </ol>
+        <p id="trace-note" class="muted"></p>
+      </figure>
+
+      <section id="story" aria-labelledby="story-title">
+        <h2 id="story-title">Follow <span id="stage-figure"></span> through the pool</h2>
+        <p class="muted">Scroll the four steps. Switch the view to compare what you know with what a watcher reads.</p>
+        <div class="story">
+          <div id="stage-diagram" data-step="0" data-view="watcher">
+            <fieldset class="direction">
+              <legend>View as</legend>
+              <label><input type="radio" name="view" value="watcher" checked /><span>A watcher</span></label>
+              <label><input type="radio" name="view" value="you" /><span>You</span></label>
+            </fieldset>
+            <div class="track" aria-hidden="true">
+              <div id="rail"><span id="chip"></span></div>
+              <div class="nodes"><span>Your wallet</span><span id="stage-inside"></span><span>A wallet</span></div>
+            </div>
+            <p id="stage-note" role="status"></p>
+          </div>
+          <ol class="steps">
+            <li data-step="0"><h3>Deposit</h3><p>The token, the amount and your wallet land on BNB Chain for anyone to read.</p></li>
+            <li data-step="1"><h3>Inside the pool</h3><p>Transfers between AnomaPay users happen here. The chain does not show who holds what.</p></li>
+            <li data-step="2"><h3>Withdraw</h3><p>Money leaves. The amount and the receiving wallet are public again.</p></li>
+            <li data-step="3"><h3>The match</h3><p>A watcher looks for deposits of the same figure. How many there are is your cover.</p></li>
+          </ol>
+        </div>
+      </section>
 
       <section aria-labelledby="shared-title">
         <h2 id="shared-title">Amounts with company</h2>
-        <p id="lone"></p>
         <p class="muted">Figures that more than one wallet has deposited. Pick one to check it.</p>
         <ul id="shared" class="amounts"></ul>
       </section>
@@ -52,7 +109,7 @@
       <section aria-labelledby="request-title">
         <h2 id="request-title">Ask to be paid that amount</h2>
         <p>A payment inside AnomaPay is private. The figure shows up when you later withdraw it, so ask for one you can take out without standing out. Paste your pay address to get a request link for the amount above.</p>
-        <label class="field wide">Your pay address<input id="address" autocomplete="off" spellcheck="false" aria-describedby="link-status" /></label>
+        <label class="field wide">Your pay address<input id="address" name="address" autocomplete="off" spellcheck="false" aria-describedby="link-status" /></label>
         <p id="link-status" role="status" class="muted"></p>
         <p><a id="link" hidden rel="noreferrer" target="_blank">Open the request in AnomaPay</a> <button id="copy" type="button" hidden>Copy link</button></p>
       </section>
