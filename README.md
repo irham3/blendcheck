@@ -1,21 +1,37 @@
-# Blendcheck
+# <img src="docs/brand/mark.svg" width="32" alt="" /> Blendcheck
 
 Check whether an amount stands out before you move it in or out of AnomaPay on BNB Chain.
 
 Live: https://irham3.github.io/blendcheck/
 
-AnomaPay hides what happens inside its pool. The token, amount and wallet on the way in and on the way out are public. If you deposit 137.42 USDT and later withdraw 137.42 USDT, anyone can pair the two. Blendcheck reads that public record and tells you how many wallets have deposited exactly your figure.
+AnomaPay hides what happens inside its pool. The token, amount and wallet on the way in and on the way out stay public. Deposit 137.42 USDT, withdraw 137.42 USDT later, and anyone can pair the two.
 
-At the first snapshot (20 December 2026), 9 of the 11 distinct USDT figures deposited since the current forwarder went live had come from a single wallet.
+![A lonely withdrawal of 7.42 USDT and the shared figures suggested instead](docs/result.png)
 
-## What it does
+## Try it
 
-- Grades an amount for a deposit or a withdrawal, and draws the wallets behind it.
-- Lists the figures more than one wallet has used.
-- For a lonely withdrawal, suggests shared figures that cover it and what to leave shielded.
-- Builds an AnomaPay request link for a figure, from your pay address.
+Open the [live site](https://irham3.github.io/blendcheck/). No wallet or account is needed.
 
-No wallet connection, no server, no API key. Nothing you type leaves the page.
+- [Depositing 3 USDT](https://irham3.github.io/blendcheck/#token=USDT&direction=deposit&amount=3): other wallets have used this figure.
+- [Withdrawing 7.42 USDT](https://irham3.github.io/blendcheck/#token=USDT&direction=withdraw&amount=7.42): nobody deposited it, and you get shared figures that cover it.
+
+The data moves, so the counts you see may differ from today's. At the first snapshot (20 December 2026), 9 of the 11 distinct USDT figures deposited since the current forwarder went live had come from a single wallet.
+
+The page also lists figures used by more than one wallet and builds an AnomaPay request link for a figure from your pay address.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Your wallet] -- deposit, public --> F[AnomaPay forwarder on BNB Chain]
+  F --> P[(Shielded pool, private)]
+  P --> F
+  F -- withdrawal, public --> B[A wallet]
+  F -. transfers read .-> D[data/flows.json]
+  D --> C[Blendcheck in your browser]
+```
+
+The amount you type is compared in your browser. It is kept in the URL fragment so you can share a check, and browsers do not send fragments to servers. Your pay address is not stored anywhere.
 
 ## Run it
 
@@ -34,7 +50,7 @@ npm run build
 
 ## The data
 
-`data/flows.json` holds every ERC-20 transfer into or out of AnomaPay's forwarder `0x4902fdf89caa9f5957892367fe6ef2fa65daa607` on BNB Chain: tx hash, block, time, token, direction, amount and the public counterparty.
+The forwarder address is on [BscScan](https://bscscan.com/address/0x4902fdf89caa9f5957892367fe6ef2fa65daa607#tokentxns). `data/flows.json` holds every ERC-20 transfer into or out of AnomaPay's forwarder `0x4902fdf89caa9f5957892367fe6ef2fa65daa607` on BNB Chain: tx hash, block, time, token, direction, amount and the public counterparty.
 
 ```sh
 npm run data:verify   # re-read every stored row from a public RPC and compare

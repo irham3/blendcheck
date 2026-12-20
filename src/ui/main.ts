@@ -8,8 +8,9 @@ import { ERC20_FORWARDER } from '../core/chain.ts'
 import { CROWD_MIN, crowdFor, groupByAmount, levelFor, loneFigures, popularAmounts, splitIntoPopular, type AmountCrowd } from '../core/crowd.ts'
 import type { Direction, Snapshot, Token } from '../core/types.ts'
 import { byId, element } from './dom.ts'
-import { enter, gatherDots, startSmoothScroll } from './motion.ts'
+import { enter, gatherDots, revealTrace, startSmoothScroll } from './motion.ts'
 import { setUpRequest } from './request.ts'
+import { showTrace } from './trace.ts'
 import { verdictFor } from './verdict.ts'
 
 const MAX_DOTS = 120
@@ -89,6 +90,7 @@ function listShared(): void {
     button.append(element('strong', `${value} ${token.symbol}`), element('span', `${group.depositors} wallets`, 'muted'))
     button.addEventListener('click', () => {
       amountInput.value = value
+      saveState()
       check()
       result.scrollIntoView({ block: 'nearest' })
     })
@@ -106,18 +108,38 @@ function describeSource(): void {
   contract.rel = 'noreferrer'
   const since = walletFlows[0] ? ` from ${date(walletFlows[0].time)}` : ''
   byId('source').replaceChildren(
-    `${walletFlows.length} public transfers${since} to block ${snapshot.lastBlock.toLocaleString('en-US')}, read on ${date(snapshot.updatedAt)}. Verify them on the `,
+    `${walletFlows.length} public transfers${since} to block ${new Intl.NumberFormat('en-US').format(snapshot.lastBlock)}, read on ${date(snapshot.updatedAt)}. Verify them on the `,
     contract,
     '.',
   )
 }
 
 tokenSelect.replaceChildren(...tokens.map((token) => new Option(token.symbol, token.address)))
+function saveState(): void {
+  const query = new URLSearchParams({ token: selectedToken().symbol, direction: direction() })
+  if (amountInput.value.trim()) query.set('amount', amountInput.value.trim())
+  // The fragment never reaches a server, so the typed figure stays in the browser.
+  history.replaceState(null, '', `#${query}`)
+}
+
+/** A shared link opens on the same check. */
+function restoreState(): void {
+  const query = new URLSearchParams(location.hash.slice(1))
+  const token = tokens.find((candidate) => candidate.symbol === query.get('token'))
+  if (token) tokenSelect.value = token.address
+  if (query.get('direction') === 'deposit') form.querySelector<HTMLInputElement>('input[value="deposit"]')!.checked = true
+  amountInput.value = query.get('amount') ?? ''
+}
+
 form.addEventListener('submit', (event) => event.preventDefault())
 form.addEventListener('input', () => {
+  saveState()
   listShared()
   check()
 })
+restoreState()
 listShared()
+check()
 describeSource()
 startSmoothScroll()
+if (showTrace(snapshot.flows, tokens.find((token) => token.symbol === 'USDT'))) revealTrace(byId('trace').querySelector('ol')!)

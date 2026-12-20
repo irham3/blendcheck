@@ -10,16 +10,27 @@
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Blendcheck: does your AnomaPay amount stand out?" />
     <meta property="og:description" content="AnomaPay hides what happens inside the pool. The amounts going in and out stay public. Check yours first." />
+    <meta property="og:image" content="https://irham3.github.io/blendcheck/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#151514" media="(prefers-color-scheme: dark)" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <script type="module" src="/src/ui/main.ts"></script>
   </head>
   <body>
+    <a class="skip" href="#amount">Skip to the amount check</a>
     <header class="masthead">
-      <span class="brand"><span class="you" aria-hidden="true"></span>Blendcheck</span>
+      <a class="brand" href="./"><svg class="mark" viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="19"/><circle cx="108.0" cy="64.0" r="19"/><circle cx="86.0" cy="102.1" r="19"/><circle cx="42.0" cy="102.1" r="19"/><circle cx="20.0" cy="64.0" r="19"/><circle cx="42.0" cy="25.9" r="19" class="accent"/><circle cx="86.0" cy="25.9" r="19"/></svg>Blendcheck</a>
       <a href="#how">How it works</a>
     </header>
     <main>
+      <noscript><p class="error">Blendcheck reads its data with JavaScript. Turn it on to check an amount.</p></noscript>
+      <div class="hero">
+      <div>
       <h1>Does your amount give you away?</h1>
       <p class="lede">AnomaPay hides what happens inside the pool. What goes in and what comes out is public on BNB Chain. Check a figure before you move it.</p>
 
@@ -29,10 +40,11 @@
           <label><input type="radio" name="direction" value="withdraw" checked /><span>Withdraw</span></label>
           <label><input type="radio" name="direction" value="deposit" /><span>Deposit</span></label>
         </fieldset>
-        <label class="field">Amount<input id="amount" name="amount" inputmode="decimal" autocomplete="off" aria-describedby="amount-error" /></label>
+        <label class="field">Amount<input id="amount" name="amount" inputmode="decimal" autocomplete="off" placeholder="e.g. 2.5…" aria-describedby="amount-error" /></label>
         <label class="field">Token<select id="token" name="token"></select></label>
         <p id="amount-error" class="error" role="alert"></p>
       </form>
+      </div>
 
       <section id="result" aria-live="polite" hidden>
         <div id="field" class="field-of-dots" role="img"></div>
@@ -41,6 +53,17 @@
         <p id="counts" class="muted"></p>
         <p id="split" hidden></p>
       </section>
+
+      <figure id="trace" hidden aria-labelledby="trace-title">
+        <h2 id="trace-title">What a watcher sees</h2>
+        <ol class="ledger">
+          <li id="trace-in"></li>
+          <li class="pool">Inside AnomaPay: hidden</li>
+          <li id="trace-out"></li>
+        </ol>
+        <p id="trace-note" class="muted"></p>
+      </figure>
+      </div>
 
       <section aria-labelledby="shared-title">
         <h2 id="shared-title">Amounts with company</h2>
@@ -52,7 +75,7 @@
       <section aria-labelledby="request-title">
         <h2 id="request-title">Ask to be paid that amount</h2>
         <p>A payment inside AnomaPay is private. The figure shows up when you later withdraw it, so ask for one you can take out without standing out. Paste your pay address to get a request link for the amount above.</p>
-        <label class="field wide">Your pay address<input id="address" autocomplete="off" spellcheck="false" aria-describedby="link-status" /></label>
+        <label class="field wide">Your pay address<input id="address" name="address" autocomplete="off" spellcheck="false" aria-describedby="link-status" /></label>
         <p id="link-status" role="status" class="muted"></p>
         <p><a id="link" hidden rel="noreferrer" target="_blank">Open the request in AnomaPay</a> <button id="copy" type="button" hidden>Copy link</button></p>
       </section>

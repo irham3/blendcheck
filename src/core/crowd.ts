@@ -63,6 +63,18 @@ export function loneFigures(groups: Map<bigint, AmountCrowd>): { lone: number; t
   return { lone: deposited.filter((group) => group.depositors === 1).length, total: deposited.length }
 }
 
+/** A figure one wallet deposited and somebody later withdrew: what a watcher would pair. */
+export function exposedPair(flows: readonly Flow[], token: string): { deposit: Flow; withdrawal: Flow } | null {
+  const groups = groupByAmount(flows, token)
+  const own = flows.filter((flow) => flow.kind === 'wallet' && flow.token === token)
+  for (const deposit of own) {
+    if (deposit.direction !== 'deposit' || groups.get(BigInt(deposit.amount))?.depositors !== 1) continue
+    const withdrawal = own.find((flow) => flow.direction === 'withdraw' && flow.amount === deposit.amount && flow.time > deposit.time)
+    if (withdrawal) return { deposit, withdrawal }
+  }
+  return null
+}
+
 export interface Split {
   parts: AmountCrowd[]
   /** What stays shielded. */
