@@ -50,6 +50,21 @@
       <p id="lone"></p>
       </div>
 
+      <section id="result" aria-live="polite" hidden>
+        <div id="field" class="field-of-dots" role="img"></div>
+        <p class="key muted"><span><span class="dot you" aria-hidden="true"></span>You</span><span><span class="dot" aria-hidden="true"></span>One wallet that deposited this figure</span></p>
+        <h2 id="headline"></h2>
+        <p id="detail"></p>
+        <p id="counts" class="muted"></p>
+        <p id="split" hidden></p>
+      </section>
+      <p class="legend">Behind this: every public transfer of the chosen token, one line per figure. Deposits run into the hatched pool, withdrawals run out. <button id="pause" type="button">Pause background</button></p>
+    </div>
+    </div>
+    <main>
+      <noscript><p class="error">Blendcheck reads its data with JavaScript. Turn it on to check an amount.</p></noscript>
+
+
       <figure id="trace" hidden aria-labelledby="trace-title">
         <h2 id="trace-title">What a watcher sees</h2>
         <ol class="ledger">
@@ -59,20 +74,6 @@
         </ol>
         <p id="trace-note" class="muted"></p>
       </figure>
-      <p class="legend">Behind this: every public transfer of the chosen token, one line per figure. Deposits run into the hatched pool, withdrawals run out. <button id="pause" type="button">Pause background</button></p>
-    </div>
-    </div>
-    <main>
-      <noscript><p class="error">Blendcheck reads its data with JavaScript. Turn it on to check an amount.</p></noscript>
-      <section id="result" aria-live="polite" hidden>
-        <div id="field" class="field-of-dots" role="img"></div>
-        <p class="key muted"><span class="dot you" aria-hidden="true"></span>You <span class="dot" aria-hidden="true"></span>One wallet that deposited this figure</p>
-        <h2 id="headline"></h2>
-        <p id="detail"></p>
-        <p id="counts" class="muted"></p>
-        <p id="split" hidden></p>
-      </section>
-
 
       <section id="story" aria-labelledby="story-title">
         <h2 id="story-title">Follow <span id="stage-figure"></span> through the pool</h2>

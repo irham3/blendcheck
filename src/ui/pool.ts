@@ -9,8 +9,6 @@ interface Note {
 
 const PERIOD_MS = 24_000
 const MAX_PIXEL_RATIO = 2
-const WIDE_PX = 896
-const GAP_OFFSET_PX = 40
 
 /**
  * The hero background, drawn from the real transfers: one line per figure,
@@ -38,9 +36,8 @@ export function setUpPool(canvas: HTMLCanvasElement, pause: HTMLButtonElement): 
     const style = getComputedStyle(canvas)
     const ink = style.getPropertyValue('--dot')
     const accent = style.getPropertyValue('--you')
-    // On wide screens the hidden column sits in the gap between the two hero columns.
-    const gate = width / 2 + (width >= WIDE_PX ? GAP_OFFSET_PX : 0)
-    const half = Math.min(28, width * 0.05)
+    const gate = width / 2
+    const half = Math.min(64, width * 0.09)
     context.clearRect(0, 0, width, height)
 
     context.strokeStyle = ink
