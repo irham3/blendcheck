@@ -1,84 +1,82 @@
 import type { Flow } from '../core/types.ts'
+import { NO_DEPOSIT, umbrellaSprite } from './umbrella.ts'
 
-interface Note {
-  lane: number
-  deposit: boolean
+interface Walker {
   amount: bigint
-  phase: number
+  x: number
+  y: number
+  speed: number
+  size: number
+  turn: number
 }
 
-const PERIOD_MS = 24_000
 const MAX_PIXEL_RATIO = 2
 
+/** Extra pixels past each edge, so umbrellas enter and leave out of sight. */
+const MARGIN = 60
+/** Room kept at the bottom of the open lane for its caption. */
+const CAPTION = 52
+
 /**
- * The hero background, drawn from the real transfers: one line per figure,
- * deposits travelling into the hidden pool from the left, withdrawals leaving to the right.
- * A figure used often reads as a busy line; a lonely one as a single dot.
+ * The hero background: a crossing seen from above, one umbrella per real transfer.
+ * Deposits walk right, withdrawals walk left, and the typed figure's umbrellas step into `open`,
+ * the part of the crossing that no text covers.
  */
-export function setUpPool(canvas: HTMLCanvasElement, pause: HTMLButtonElement): (flows: readonly Flow[], figure: bigint | null) => void {
+export function setUpPool(
+  canvas: HTMLCanvasElement,
+  pause: HTMLButtonElement,
+  open: HTMLElement,
+): (flows: readonly Flow[], colours: Map<bigint, string>, figure: bigint | null) => void {
   const context = canvas.getContext('2d')
   if (!context) {
     pause.hidden = true
     return () => {}
   }
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-  let notes: Note[] = []
-  let lanes = 1
+  let walkers: Walker[] = []
+  let palette = new Map<bigint, string>()
   let chosen: bigint | null = null
   let paused = reduced.matches
   let visible = true
   let frame = 0
   let elapsed = 0
   let last = 0
+  let lane = { top: 0, height: 0, end: 0 }
 
   function draw(context: CanvasRenderingContext2D): void {
     const { clientWidth: width, clientHeight: height } = canvas
-    const style = getComputedStyle(canvas)
-    const ink = style.getPropertyValue('--dot')
-    const accent = style.getPropertyValue('--you')
-    const gate = width / 2
-    const half = Math.min(64, width * 0.09)
+    const seconds = elapsed / 1000
     context.clearRect(0, 0, width, height)
+    context.fillStyle = 'rgba(246,242,231,.13)'
+    for (let y = 20; y < height; y += 82) context.fillRect(width * 0.04, y, width * 0.92, 40)
 
-    context.strokeStyle = ink
-    context.lineWidth = 1
-    context.globalAlpha = 0.14
-    context.beginPath()
-    for (let y = -width; y < height; y += 9) {
-      context.moveTo(gate - half, y + 2 * half)
-      context.lineTo(gate + half, y)
-    }
-    context.save()
-    context.clip(new Path2D(`M${gate - half} 0h${2 * half}v${height}h${-2 * half}z`))
-    context.stroke()
-    context.restore()
-
-    context.globalAlpha = 0.07
-    context.beginPath()
-    for (let lane = 0; lane < lanes; lane += 1) {
-      const y = ((lane + 0.5) / lanes) * height
-      context.moveTo(0, y)
-      context.lineTo(gate - half, y)
-      context.moveTo(gate + half, y)
-      context.lineTo(width, y)
-    }
-    context.stroke()
-
-    for (const note of notes) {
-      const y = ((note.lane + 0.5) / lanes) * height
-      const progress = (note.phase + elapsed / PERIOD_MS) % 1
-      const x = note.deposit ? progress * (gate - half) : gate + half + progress * (width - gate - half)
-      const match = note.amount === chosen
-      context.globalAlpha = match ? 1 : 0.42
-      context.fillStyle = context.strokeStyle = match ? accent : ink
+    const room = Math.max(lane.height - CAPTION, CAPTION)
+    const highlighted = walkers.some((walker) => walker.amount === chosen)
+    for (const walker of [...walkers].sort((a, b) => Number(a.amount === chosen) - Number(b.amount === chosen))) {
+      const match = walker.amount === chosen
+      const progress = (((walker.x + walker.speed * seconds) % 1) + 1) % 1
+      const x = progress * ((match ? lane.end : width) + MARGIN * 2) - MARGIN
+      const y = (match ? lane.top + (0.42 + walker.y * 0.25) * room : walker.y * height) + Math.sin(seconds / 0.9 + walker.turn) * 6
+      const size = match ? Math.min(walker.size * 1.65, room * 0.6) : walker.size
+      context.globalAlpha = highlighted && !match ? 0.22 : 1
+      context.fillStyle = 'rgba(0,0,0,.28)'
       context.beginPath()
-      context.moveTo(x - (match ? 56 : 28), y)
-      context.lineTo(x, y)
-      context.stroke()
-      context.beginPath()
-      context.arc(x, y, match ? 5 : 3, 0, Math.PI * 2)
+      context.ellipse(x + 8, y + 13, size / 2, size / 2.3, 0, 0, Math.PI * 2)
       context.fill()
+      if (match) {
+        context.strokeStyle = '#fff'
+        context.lineWidth = 4
+        context.beginPath()
+        context.arc(x, y, size / 2 + 6, 0, Math.PI * 2)
+        context.stroke()
+      }
+      context.save()
+      context.translate(x, y)
+      context.rotate(walker.turn + seconds / 4)
+      context.drawImage(umbrellaSprite(palette.get(walker.amount) ?? NO_DEPOSIT), -size / 2, -size / 2, size, size)
+      context.restore()
     }
+    context.globalAlpha = 1
   }
 
   const running = (): boolean => !paused && visible && !document.hidden
@@ -103,6 +101,7 @@ export function setUpPool(canvas: HTMLCanvasElement, pause: HTMLButtonElement): 
     const ratio = Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO)
     canvas.width = canvas.clientWidth * ratio
     canvas.height = canvas.clientHeight * ratio
+    lane = { top: open.offsetTop, height: open.offsetHeight, end: open.offsetLeft + open.offsetWidth }
     context!.setTransform(ratio, 0, 0, ratio, 0, 0)
     sync()
   }
@@ -110,27 +109,29 @@ export function setUpPool(canvas: HTMLCanvasElement, pause: HTMLButtonElement): 
   pause.hidden = reduced.matches
   pause.addEventListener('click', () => {
     paused = !paused
-    pause.textContent = paused ? 'Play background' : 'Pause background'
+    pause.textContent = paused ? 'Play crossing' : 'Pause crossing'
     sync()
   })
-  new ResizeObserver(resize).observe(canvas)
+  const resizes = new ResizeObserver(resize)
+  resizes.observe(canvas)
+  resizes.observe(open)
   new IntersectionObserver(([entry]) => {
     visible = entry?.isIntersecting ?? true
     sync()
   }).observe(canvas)
   document.addEventListener('visibilitychange', sync)
 
-  return (flows, figure) => {
-    const figures = [...new Set(flows.map((flow) => BigInt(flow.amount)))].sort((a, b) => (a > b ? -1 : a < b ? 1 : 0))
-    const laneOf = new Map(figures.map((amount, lane) => [amount, lane]))
-    lanes = figures.length || 1
+  return (flows, colours, figure) => {
+    palette = colours
     chosen = figure
-    // The golden ratio spreads the starting points without clumps and without randomness.
-    notes = flows.map((flow, index) => ({
-      lane: laneOf.get(BigInt(flow.amount))!,
-      deposit: flow.direction === 'deposit',
+    // Irrational steps spread the starting points without clumps and without randomness.
+    walkers = flows.map((flow, index) => ({
       amount: BigInt(flow.amount),
-      phase: (index * 0.618_034) % 1,
+      x: (index * 0.618_034) % 1,
+      y: (index * 0.754_878) % 1,
+      speed: (0.008 + ((index * 0.569_84) % 1) * 0.016) * (flow.direction === 'deposit' ? 1 : -1),
+      size: 34 + ((index * 0.381_966) % 1) * 20,
+      turn: index % 6,
     }))
     sync()
   }

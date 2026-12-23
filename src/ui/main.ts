@@ -1,21 +1,23 @@
-import '@fontsource/atkinson-hyperlegible-next/latin-400.css'
-import '@fontsource/atkinson-hyperlegible-next/latin-600.css'
+import '@fontsource-variable/big-shoulders/wght.css'
+import '@fontsource-variable/hanken-grotesk/wght.css'
 import './style.css'
 import snapshotData from '../../data/flows.json'
 import tokenData from '../../data/tokens.json'
 import { formatAmount, parseAmount } from '../core/amount.ts'
 import { ERC20_FORWARDER } from '../core/chain.ts'
-import { crowdFor, groupByAmount, levelFor, loneFigures, popularAmounts, splitIntoPopular, type AmountCrowd } from '../core/crowd.ts'
-import type { Direction, Snapshot, Token } from '../core/types.ts'
+import { crowdFor, groupByAmount, levelFor, loneFigures, popularAmounts, splitIntoPopular } from '../core/crowd.ts'
+import type { Direction, Flow, Snapshot, Token } from '../core/types.ts'
 import { byId, element } from './dom.ts'
-import { enter, gatherDots, revealTrace, startSmoothScroll } from './motion.ts'
+import { setUpSplitter, showBoard, showGiveaway } from './extras.ts'
+import { placeIcons } from './icons.ts'
+import { setUpLineup } from './lineup.ts'
+import { enter, revealSections, startSmoothScroll, walkLane } from './motion.ts'
 import { setUpPool } from './pool.ts'
 import { setUpRequest } from './request.ts'
 import { setUpStory } from './story.ts'
-import { showTrace } from './trace.ts'
+import { colourMap, decorate } from './umbrella.ts'
 import { verdictFor } from './verdict.ts'
 
-const MAX_DOTS = 120
 const snapshot = snapshotData as Snapshot
 const walletFlows = snapshot.flows.filter((flow) => flow.kind === 'wallet')
 const activity = (token: Token): number => walletFlows.filter((flow) => flow.token === token.address).length
@@ -24,35 +26,17 @@ const tokens = (tokenData as Token[]).filter((token) => activity(token) > 0).sor
 const form = byId<HTMLFormElement>('check')
 const amountInput = byId<HTMLInputElement>('amount')
 const tokenSelect = byId<HTMLSelectElement>('token')
-const result = byId('result')
 const followFigure = setUpStory()
 // Until something is typed, the story follows the real pair shown in the hero.
 const EXAMPLE = '0.5'
-let shown: { amount: string; symbol: string; wallets: number } | null = null
-const refreshLink = setUpRequest(() => shown)
-const drawPool = setUpPool(byId<HTMLCanvasElement>('pool'), byId<HTMLButtonElement>('pause'))
+let requested: { amount: string; symbol: string; wallets: number } | null = null
+const refreshLink = setUpRequest(() => requested)
+const drawPool = setUpPool(byId<HTMLCanvasElement>('pool'), byId<HTMLButtonElement>('pause'), byId('open'))
+const drawSplitter = setUpSplitter()
+const drawLineup = setUpLineup((value) => pick(value))
 
 const selectedToken = (): Token => tokens.find((token) => token.address === tokenSelect.value)!
 const direction = (): Direction => new FormData(form).get('direction') as Direction
-
-function drawDots(wallets: number, label: string): void {
-  const field = byId('field')
-  const you = element('span', '', 'dot you')
-  const others = Array.from({ length: Math.min(wallets, MAX_DOTS) }, () => element('span', '', 'dot'))
-  field.replaceChildren(you, ...others)
-  field.setAttribute('aria-label', label)
-  gatherDots(others)
-}
-
-function showSplit(groups: Map<bigint, AmountCrowd>, units: bigint, token: Token): void {
-  const note = byId('split')
-  const { parts, rest } = splitIntoPopular(groups, units)
-  note.hidden = direction() !== 'withdraw' || parts.length === 0 || crowdFor(groups, units).depositors >= 2
-  if (note.hidden) return
-  const list = parts.map((part) => formatAmount(part.amount, token.decimals)).join(' + ')
-  const kept = rest > 0n ? ` and leave ${formatAmount(rest, token.decimals)} shielded` : ''
-  note.textContent = `Try ${list} ${token.symbol} instead${kept}. Space the pieces days apart, or they can be added back together.`
-}
 
 function check(): void {
   const token = selectedToken()
@@ -60,60 +44,68 @@ function check(): void {
   const invalid = amountInput.value.trim() !== '' && units === null
   byId('amount-error').textContent = invalid ? 'Enter a number above zero, such as 2.5' : ''
   amountInput.setAttribute('aria-invalid', String(invalid))
-  result.hidden = units === null
+
+  const groups = groupByAmount(snapshot.flows, token.address)
+  // Most shared first, so the colours match from one section to the next.
+  const colours = colourMap([...groups.values()].filter((group) => group.depositors > 0).sort((a, b) => b.depositors - a.depositors).map((group) => group.amount))
   const subject = units ?? parseAmount(EXAMPLE, token.decimals)!
-  followFigure({
-    label: `${formatAmount(subject, token.decimals)} ${token.symbol}`,
-    wallets: crowdFor(groupByAmount(snapshot.flows, token.address), subject).depositors,
-  })
-  drawPool(
-    walletFlows.filter((flow) => flow.token === token.address),
-    units,
-  )
+  followFigure({ label: `${formatAmount(subject, token.decimals)} ${token.symbol}`, wallets: crowdFor(groups, subject).depositors })
+  const transfers = walletFlows.filter((flow) => flow.token === token.address)
+  drawPool(transfers, colours, units)
+  explainCheck(token, transfers, units)
+  drawLineup({ token, groups, colours, direction: direction(), figure: units })
+  drawSplitter(token, groups, colours, units)
+  showGiveaway(snapshot.flows, token, groups)
+  // Until a figure is typed, the request offers the most shared one.
+  const wanted = units ?? popularAmounts(groups)[0]?.amount
+  requested = wanted === undefined ? null : { amount: formatAmount(wanted, token.decimals), symbol: token.symbol, wallets: crowdFor(groups, wanted).depositors }
+  byId('request-figure').textContent = requested ? `${requested.amount} ${requested.symbol}` : token.symbol
+  byId('request-note').textContent = units === null ? 'The most shared figure so far. Check another amount to change it' : 'The amount you checked at the top'
+  refreshLink()
+
+  const verdictCard = byId('verdict')
+  const headline = byId('headline')
+  const detail = byId('detail')
+  const splitLink = byId('split-link')
   if (units === null) {
-    shown = null
-    refreshLink()
+    const { lone, total } = loneFigures(groups)
+    delete verdictCard.dataset['level']
+    headline.textContent = total === 0 ? 'No deposits yet' : `${lone} of ${total}`
+    detail.textContent = total === 0 ? `Nobody has deposited ${token.symbol} yet.` : `${token.symbol} figures deposited so far came from a single wallet. Type yours.`
+    byId('counts').textContent = ''
+    splitLink.hidden = true
     return
   }
 
-  const groups = groupByAmount(snapshot.flows, token.address)
   const crowd = crowdFor(groups, units)
-  shown = { amount: formatAmount(units, token.decimals), symbol: token.symbol, wallets: crowd.depositors }
-  refreshLink()
-  const verdict = verdictFor(direction(), levelFor(direction(), crowd.depositors), crowd.depositors, `${shown.amount} ${token.symbol}`)
-  const headline = byId('headline')
+  const level = levelFor(direction(), crowd.depositors)
+  const verdict = verdictFor(direction(), level, crowd.depositors, `${formatAmount(units, token.decimals)} ${token.symbol}`)
+  verdictCard.dataset['level'] = level
   headline.textContent = verdict.headline
-  byId('detail').textContent = verdict.detail
+  detail.textContent = verdict.detail
   byId('counts').textContent = `Public record for this exact figure: ${crowd.deposits} in, ${crowd.withdrawals} out.`
-  drawDots(crowd.depositors, `${verdict.headline}. The orange dot is you.`)
-  showSplit(groups, units, token)
-  enter(headline)
+  splitLink.hidden = direction() !== 'withdraw' || crowd.depositors >= 2 || splitIntoPopular(groups, units).parts.length === 0
+  enter(verdictCard)
 }
 
-function listShared(): void {
-  const token = selectedToken()
-  const groups = groupByAmount(snapshot.flows, token.address)
-  const { lone, total } = loneFigures(groups)
-  byId('lone').textContent =
-    total === 0
-      ? `Nobody has deposited ${token.symbol} yet.`
-      : `${lone} of ${total} ${token.symbol} figures deposited so far came from a single wallet.`
-  const items = popularAmounts(groups).slice(0, 8).map((group) => {
-    const value = formatAmount(group.amount, token.decimals)
-    const button = element('button')
-    button.type = 'button'
-    button.append(element('strong', `${value} ${token.symbol}`), element('span', `${group.depositors} wallets`, 'muted'))
-    button.addEventListener('click', () => {
-      amountInput.value = value
-      saveState()
-      check()
-      result.scrollIntoView({ block: 'nearest' })
-    })
-    const item = element('li')
-    item.append(button)
-    return item
-  })
-  byId('shared').replaceChildren(...(items.length ? items : [element('li', `No ${token.symbol} figure has been deposited by two wallets yet.`)]))
+/** Says what the two choices change, and which umbrellas the crossing has just picked out. */
+function explainCheck(token: Token, transfers: readonly Flow[], units: bigint | null): void {
+  byId('mode-note').textContent =
+    direction() === 'withdraw'
+      ? 'We check whether taking out this figure points back to one deposit.'
+      : 'We check how many wallets you would stand among after paying this figure in.'
+  const note = byId('spotlit')
+  byId('key').hidden = units !== null
+  if (units === null) {
+    note.textContent = ''
+    return
+  }
+  const count = transfers.filter((flow) => BigInt(flow.amount) === units).length
+  const value = `${formatAmount(units, token.decimals)} ${token.symbol}`
+  note.textContent =
+    count === 0
+      ? `No transfer of exactly ${value} yet, so no umbrella is circled`
+      : `Circled on the crossing: ${count === 1 ? 'the one transfer' : `the ${count} transfers`} of exactly ${value}, in and out. The rest are faded.`
 }
 
 function describeSource(): void {
@@ -146,25 +138,30 @@ function restoreState(): void {
   amountInput.value = query.get('amount') ?? ''
 }
 
-form.addEventListener('submit', (event) => event.preventDefault())
-form.addEventListener('input', () => {
+function update(): void {
   saveState()
-  listShared()
   check()
-})
-for (const button of document.querySelectorAll<HTMLButtonElement>('[data-try]')) {
-  button.addEventListener('click', () => {
-    const usdt = tokens.find((token) => token.symbol === 'USDT')
-    if (usdt) tokenSelect.value = usdt.address
-    amountInput.value = button.dataset.try ?? ''
-    saveState()
-    listShared()
-    check()
-  })
 }
+
+/** Sets the amount from a button elsewhere on the page. */
+function pick(value: string, symbol?: string): void {
+  const token = tokens.find((candidate) => candidate.symbol === symbol)
+  if (token) tokenSelect.value = token.address
+  amountInput.value = value
+  update()
+}
+
+form.addEventListener('submit', (event) => event.preventDefault())
+form.addEventListener('input', update)
+for (const button of document.querySelectorAll<HTMLButtonElement>('[data-try]')) {
+  button.addEventListener('click', () => pick(button.dataset['try']!, 'USDT'))
+}
+decorate()
+placeIcons()
 restoreState()
-listShared()
+showBoard(walletFlows, tokens)
 check()
 describeSource()
 startSmoothScroll()
-if (showTrace(snapshot.flows, tokens.find((token) => token.symbol === 'USDT'))) revealTrace(byId('trace').querySelector('ol')!)
+revealSections()
+walkLane()

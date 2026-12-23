@@ -9,16 +9,16 @@ Check whether an amount stands out before you move it in or out of AnomaPay on B
 
 Live: **https://irham3.github.io/blendcheck/** (no wallet, no account). Demo video: not recorded yet.
 
-![A withdrawal of 7.42 USDT that nobody deposited, with shared figures suggested instead](docs/result.png)
+![7.42 USDT split into figures other wallets have deposited, with the rest left inside](docs/result.png)
 
 ## The problem
 
 AnomaPay hides what happens inside its pool. The token, amount and wallet on the way in and on the way out stay public. Deposit 137.42 USDT, withdraw 137.42 USDT later, and anyone can pair the two.
 
 ```mermaid
-pie showData title USDT figures deposited, by how many wallets used them (20 Dec 2026)
+pie showData title USDT figures deposited, by how many wallets used them (23 Dec 2026)
   "One wallet only" : 9
-  "Two or more wallets" : 2
+  "Two or more wallets" : 5
 ```
 
 Source: transfers of AnomaPay's forwarder on BNB Chain since the current forwarder went live, stored in [data/flows.json](data/flows.json). The live site recomputes this as data arrives.
@@ -27,7 +27,7 @@ Source: transfers of AnomaPay's forwarder on BNB Chain since the current forward
 
 - [Deposit 3 USDT](https://irham3.github.io/blendcheck/#token=USDT&direction=deposit&amount=3): other wallets have used this figure.
 - [Withdraw 7.42 USDT](https://irham3.github.io/blendcheck/#token=USDT&direction=withdraw&amount=7.42): nobody deposited it, and the page suggests shared figures that cover it.
-- Scroll to "Follow … through the pool" and switch between "A watcher" and "You".
+- Scroll to "Follow one figure through the pool" and switch between "A watcher" and "You".
 
 Counts move as the pool is used.
 
@@ -66,7 +66,8 @@ The amount you type is compared in your browser. It is kept in the URL fragment 
 |---|---|
 | Pool data | Real BNB Chain mainnet transfers, checkable with `npm run data:verify` |
 | Amount grading | Computed from that data, exact figures only |
-| "A wallet" diagram in the scroll story | An illustration of the steps. The figure and wallet count in it are real |
+| Umbrellas on the crossing | One per real transfer, coloured by amount. Where each one walks is decorative |
+| "Follow one figure through the pool" | An illustration of the steps. The figure and wallet count in it are real |
 | Request link | Built in the browser. Not yet tried against a signed-in AnomaPay account |
 | Shielded transfers | Not read. They are private |
 
