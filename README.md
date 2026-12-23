@@ -9,16 +9,16 @@ Check whether an amount stands out before you move it in or out of AnomaPay on B
 
 Live: **https://irham3.github.io/blendcheck/** (no wallet, no account). Demo video: not recorded yet.
 
-![A withdrawal of 7.42 USDT that nobody deposited, with shared figures suggested instead](docs/result.png)
+![7.42 USDT split into figures other wallets have deposited, with the rest left inside](docs/result.png)
 
 ## The problem
 
 AnomaPay hides what happens inside its pool. The token, amount and wallet on the way in and on the way out stay public. Deposit 137.42 USDT, withdraw 137.42 USDT later, and anyone can pair the two.
 
 ```mermaid
-pie showData title USDT figures deposited, by how many wallets used them (20 Dec 2026)
+pie showData title USDT figures deposited, by how many wallets used them (23 Dec 2026)
   "One wallet only" : 9
-  "Two or more wallets" : 2
+  "Two or more wallets" : 5
 ```
 
 Source: transfers of AnomaPay's forwarder on BNB Chain since the current forwarder went live, stored in [data/flows.json](data/flows.json). The live site recomputes this as data arrives.
@@ -27,7 +27,8 @@ Source: transfers of AnomaPay's forwarder on BNB Chain since the current forward
 
 - [Deposit 3 USDT](https://irham3.github.io/blendcheck/#token=USDT&direction=deposit&amount=3): other wallets have used this figure.
 - [Withdraw 7.42 USDT](https://irham3.github.io/blendcheck/#token=USDT&direction=withdraw&amount=7.42): nobody deposited it, and the page suggests shared figures that cover it.
-- Scroll to "Follow … through the pool" and switch between "A watcher" and "You".
+- Paste the transaction hash of your own AnomaPay deposit as the amount: the page reads its figure and says how many wallets have joined it since.
+- Scroll to "Follow one figure through the pool" and switch between "A watcher" and "You".
 
 Counts move as the pool is used.
 
@@ -66,8 +67,11 @@ The amount you type is compared in your browser. It is kept in the URL fragment 
 |---|---|
 | Pool data | Real BNB Chain mainnet transfers, checkable with `npm run data:verify` |
 | Amount grading | Computed from that data, exact figures only |
-| "A wallet" diagram in the scroll story | An illustration of the steps. The figure and wallet count in it are real |
-| Request link | Built in the browser. Not yet tried against a signed-in AnomaPay account |
+| Umbrellas on the crossing | One per real transfer, coloured by amount. Where each one walks is decorative |
+| "Follow one figure through the pool" | An illustration of the steps. The figure and wallet count in it are real |
+| Request link | Built in the browser. On 23 December 2026 the live AnomaPay app opened one as "Pay the requested amount", 3 USDT on BNB Chain, without a login. Nobody has paid one yet |
+| "Take USDT out" and "Put USDT into" buttons | Open AnomaPay's own screen with the token chosen and copy the amount. The address was read from the app's code; the screen behind the login has not been tried |
+| Looking up your deposit by hash | Searches the stored transfers in your browser. Nothing is sent |
 | Shielded transfers | Not read. They are private |
 
 ## Run it
@@ -99,7 +103,7 @@ The portal rate-limits. The updater saves after each slice, so rerun it if it st
 
 ## How AnomaPay is used
 
-The tool is about AnomaPay's own pool. Forwarder addresses and the token list come from the live AnomaPay configuration. `@anomaorg/anoma-app-sdk` validates the pay address for request links. The link format (`/personal/pay/<base58>`) was read from the anomapay.app bundle and is not a documented API.
+Every check ends in an AnomaPay action: the app's withdraw or deposit screen with the token chosen, or a payment request for a figure other wallets share. The counts come from AnomaPay's own pool. Forwarder addresses and the token list come from the live AnomaPay configuration. `@anomaorg/anoma-app-sdk` validates the pay address for request links. The link format (`/personal/pay/<base58>`) was read from the anomapay.app bundle and is not a documented API.
 
 ## Privacy limits
 

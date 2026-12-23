@@ -6,6 +6,8 @@ import { CALL_FORWARDER, ERC20_FORWARDER, LEGACY_FORWARDER, TRANSFER_TOPIC } fro
 import { crowdFor, groupByAmount, levelFor, splitIntoPopular, exposedPair } from '../src/core/crowd.ts'
 import { decodeFlow } from '../src/core/decode.ts'
 import { APP_REQUEST_URL, requestLink } from '../src/core/link.ts'
+import { actionLink } from '../src/core/app.ts'
+import { ownDeposit, transactionHash } from '../src/core/own.ts'
 import type { Flow } from '../src/core/types.ts'
 
 const TOKEN = '0x55d398326f99059ff775485246999027b3197955'
@@ -84,6 +86,27 @@ describe('request link', () => {
     expect(bs58.encode(bytes.slice(0, 135))).toBe(address)
     expect(new TextDecoder().decode(bytes.slice(135))).toBe('bsc:usdt|10')
     expect(requestLink(`${address}1`, 'USDT', '10')).toBeNull()
+  })
+})
+
+describe('own deposit', () => {
+  const hash = `0x${'ab'.repeat(32)}`
+  it('reads a hash from a BscScan address and counts what came after', () => {
+    expect(transactionHash(`https://bscscan.com/tx/${hash.toUpperCase().replace('0X', '0x')}`)).toBe(hash)
+    expect(transactionHash(`${hash}00`)).toBeNull()
+    const flows = [
+      flow('z', '5', { time: 0 }),
+      flow('a', '5', { tx: hash }),
+      flow('a', '5', { time: 2 }),
+      flow('b', '5', { time: 3 }),
+      flow('c', '5', { time: 4, direction: 'withdraw' }),
+    ]
+    expect(ownDeposit(flows, hash)).toMatchObject({ joinedSince: 1, takenSince: 1 })
+    expect(ownDeposit([flow('a', '5', { tx: hash, direction: 'withdraw' })], hash)).toBeNull()
+  })
+
+  it('opens the AnomaPay screen for the chosen direction', () => {
+    expect(actionLink('withdraw', 'USDT')).toBe('https://anomapay.app/personal/withdraw?token=bsc%3Ausdt')
   })
 })
 

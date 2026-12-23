@@ -19,6 +19,8 @@ const contentSecurityPolicy: Plugin = {
 
 export default defineConfig({
   base: './',
+  // The policy allows fonts from this origin only, so none may be inlined as data: URLs.
+  build: { assetsInlineLimit: 0 },
   plugins: [contentSecurityPolicy],
   optimizeDeps: { exclude: ['@anomaorg/arm-bindings'] },
 })
