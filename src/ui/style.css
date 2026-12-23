@@ -302,12 +302,9 @@ noscript p { padding: 24px; background: #fff; }
 
 @media (max-width: 600px) {
   .intro { border-radius: 28px; border-width: 9px; }
-  h1 { font-size: clamp(2.2rem, 12.2vw, 3.4rem); }
   h1 em { white-space: nowrap; }
-  .intro { padding: 1rem .9rem; }
-  .lede { margin-top: .8rem; }
   #open > :is(p, #spotlit) { font-size: .85rem; }
-  #pause, #basis { display: none; }
+  #pause { display: none; }
   #street { grid-template-columns: minmax(0, 1.5fr) minmax(0, .95fr) minmax(0, 1fr); gap: .3rem; min-height: 158px; padding: .5rem .3rem; }
   .side h2 { font-size: 1.05rem; }
   .side small { display: block; text-align: center; font-size: .75rem; }
@@ -334,6 +331,32 @@ noscript p { padding: 24px; background: #fff; }
   .roof strong { font-size: 1.15rem; }
   .note p { font-size: .75rem; padding-inline: .4rem; }
   .roof { left: 31%; width: 38%; border-radius: 16px; }
+}
+
+/* On a phone the whole form sits above the fold, below the scene that explains it. */
+@media (max-width: 600px) {
+  .hero { gap: 8px; padding: 72px 12px 20px; }
+  nav { top: 8px; padding: .3rem .4rem .3rem .8rem; }
+  .intro { padding: .55rem .7rem .6rem; border-width: 7px; border-radius: 22px; }
+  h1 { font-size: clamp(1.9rem, 10.2vw, 2.7rem); }
+  .lede { margin-top: .5rem; font-size: .9rem; line-height: 1.35; }
+  #basis { margin-top: .3rem; font-size: .8rem; line-height: 1.35; }
+  #open { gap: 6px; }
+  #street { min-height: 0; padding: .3rem; }
+  .side small, #open > .key { display: none; }
+  .side ul { min-height: 42px; }
+  .side svg { width: 40px; }
+  .side p { font-size: .75rem; line-height: 1.2; }
+  #open > #spotlit { padding: .25rem .6rem; font-size: .8rem; line-height: 1.3; }
+  .card { gap: .6rem; padding: 0 .9rem 1rem; border-radius: 18px; }
+  .card > h2 { margin: 0 -.9rem; padding: .4rem .9rem; border-radius: 18px 18px 0 0; font-size: 1.4rem; }
+  .card h2 span { width: 24px; height: 24px; }
+  #check { gap: .4rem; }
+  #check .switch legend, #check .field { font-size: .9rem; }
+  #mode-note { font-size: .8rem; }
+  .card .field :is(input, select) { height: 3.1rem; }
+  #amount { font-size: 1.9rem; }
+  .examples button { padding-block: .3rem; }
 }
 
 @media (max-height: 600px) {

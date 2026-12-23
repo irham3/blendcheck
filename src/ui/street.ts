@@ -14,6 +14,8 @@ export interface Street {
   colours: Map<bigint, string>
   direction: Direction
   figure: bigint | null
+  /** The deposited amount just above the reader's, when nobody deposited theirs exactly. */
+  near: AmountCrowd | null
   /** Nobody else has paid in enough since the reader's deposit. */
   soon: boolean
 }
@@ -33,7 +35,7 @@ function side(id: string, umbrellas: string[], amount: string, who: string): voi
 }
 
 /** The first screen's scene: who paid this amount in, what is hidden, who takes it out, and what an outsider concludes. */
-export function drawStreet({ flows, token, groups, colours, direction, figure, soon }: Street): void {
+export function drawStreet({ flows, token, groups, colours, direction, figure, near, soon }: Street): void {
   const note = byId('spotlit')
   const label = (amount: bigint): string => `${formatAmount(amount, token.decimals)} ${token.symbol}`
 
@@ -52,8 +54,9 @@ export function drawStreet({ flows, token, groups, colours, direction, figure, s
   }
 
   byId('street').hidden = false
-  const others = groups.get(figure)?.depositors ?? 0
-  const colour = colours.get(figure) ?? NO_DEPOSIT
+  const source = near ?? groups.get(figure)
+  const others = source?.depositors ?? 0
+  const colour = colours.get(source?.amount ?? figure) ?? NO_DEPOSIT
   const amount = label(figure)
   const crowd = Array.from({ length: Math.min(others, MAX_SHOWN) }, () => colour)
   const plural = `${others} ${others === 1 ? 'wallet' : 'wallets'}`
@@ -62,7 +65,7 @@ export function drawStreet({ flows, token, groups, colours, direction, figure, s
     side('taken-out', [YOU], amount, 'you, later')
     note.textContent = others === 0 ? `Take ${amount} out later and an outsider can tell it is yours` : `Take ${amount} out later and an outsider has to choose between ${others + 1} wallets`
   } else {
-    side('paid-in', crowd, others === 0 ? 'Nobody' : amount, others === 0 ? `paid in ${amount}` : plural)
+    side('paid-in', crowd, others === 0 ? 'Nobody' : label(source?.amount ?? figure), others === 0 ? `paid in ${amount}` : plural)
     side('taken-out', [YOU], amount, 'you')
     note.textContent = soon
       ? 'Nobody else has paid in enough since you did, so an outsider can go by the time'

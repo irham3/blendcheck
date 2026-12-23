@@ -31,6 +31,14 @@ export function verdictFor(direction: Direction, level: Level, wallets: number, 
   return { headline, detail: `If yours is one of them, a watcher has to pick between ${wallets} wallets. ${note}` }
 }
 
+/** Nobody deposited this exact amount, but it sits just under one that was. */
+export function closeTo(amount: string, near: string, wallets: number): Verdict {
+  return {
+    headline: `Very close to ${near}`,
+    detail: `${wallets === 1 ? 'One wallet' : `${wallets} wallets`} paid in ${near}. An outsider allows for a fee, so ${amount} ${wallets === 1 ? 'points at that wallet' : `leaves ${wallets} wallets to pick from`}.`,
+  }
+}
+
 /** Rounded for reading: "3 hours", "4 days". */
 export function duration(hours: number): string {
   const [value, unit] = hours < 1 ? [Math.max(Math.round(hours * 60), 1), 'minute'] : hours < 48 ? [Math.round(hours), 'hour'] : [Math.round(hours / 24), 'day']
