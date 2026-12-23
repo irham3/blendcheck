@@ -25,7 +25,19 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Each run continues from the last one. Re-reading from the committed snapshot takes longer every day.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: flows
+        with:
+          path: data/flows.json
+          key: flows-${{ hashFiles('data/*.json', 'src/core/decode.ts') }}-${{ github.run_id }}
+          restore-keys: flows-${{ hashFiles('data/*.json', 'src/core/decode.ts') }}-
       - run: npm run data:update
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ !cancelled() }}
+        with:
+          path: data/flows.json
+          key: ${{ steps.flows.outputs.cache-primary-key }}
       - run: npm run lint
       - run: npm test
       - run: npm run build
