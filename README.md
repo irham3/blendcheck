@@ -7,7 +7,7 @@ Check whether an amount, or the moment you move it, gives you away before you pa
 [![Build and deploy](https://github.com/irham3/blendcheck/actions/workflows/pages.yml/badge.svg)](https://github.com/irham3/blendcheck/actions/workflows/pages.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Live: **https://irham3.github.io/blendcheck/** (no wallet, no account). Demo video: not recorded yet.
+Live: **https://blendcheck.vercel.app/** (no wallet, no account). Demo video: not recorded yet.
 
 ![7.42 USDT split into figures other wallets have deposited, with the rest left inside](docs/result.png)
 
@@ -25,10 +25,10 @@ Source: transfers of AnomaPay's forwarder on BNB Chain since the current forward
 
 ## Try it in a minute
 
-- [Deposit 3 USDT](https://irham3.github.io/blendcheck/#token=USDT&direction=deposit&amount=3): other wallets have used this figure.
-- [Withdraw 7.42 USDT](https://irham3.github.io/blendcheck/#token=USDT&direction=withdraw&amount=7.42): nobody deposited it, and the page suggests shared figures that cover it.
+- [Deposit 3 USDT](https://blendcheck.vercel.app/#token=USDT&direction=deposit&amount=3): other wallets have used this figure.
+- [Withdraw 7.42 USDT](https://blendcheck.vercel.app/#token=USDT&direction=withdraw&amount=7.42): nobody deposited it, and the page suggests shared figures that cover it.
 - Paste the transaction hash of your own AnomaPay deposit as the amount: the page reads its amount and time, and counts the wallets that have paid in enough since then.
-- [Withdraw 3 USDT an hour after paying in](https://irham3.github.io/blendcheck/#token=USDT&direction=withdraw&amount=3&paid=5): the timing check answers even though three wallets share the amount.
+- [Withdraw 3 USDT an hour after paying in](https://blendcheck.vercel.app/#token=USDT&direction=withdraw&amount=3&paid=5): the timing check answers even though three wallets share the amount.
 - Scroll to "Follow one figure through the pool" and switch between "A watcher" and "You".
 
 Counts move as the pool is used.
@@ -64,7 +64,7 @@ sequenceDiagram
 
 It checks two things, both against the full history of the current forwarder:
 
-1. Amount: how many wallets have deposited exactly this figure.
+1. Amount: how many wallets have deposited exactly this figure. If nobody has, a withdrawal is also compared with deposits up to 1% larger, because a fee or rounding leaves that gap.
 2. Time: how many other wallets have deposited this much or more since you did. A deposit smaller than your withdrawal cannot have paid for it in one go, so it gives no cover. With none, the page says it is too soon, and how long the last five such wallets took to arrive.
 
 In the data of 23 December 2026, 12 withdrawals came within an hour of a deposit large enough to cover them. For 11 of those, only one wallet had made such a deposit in that hour.
@@ -78,7 +78,7 @@ The amount you type is compared in your browser. It is kept in the URL fragment 
 | Part | Status |
 |---|---|
 | Pool data | Real BNB Chain mainnet transfers, checkable with `npm run data:verify` |
-| Amount check | Computed from that data, exact figures only |
+| Amount check | Computed from that data: exact figures, and for a withdrawal also the closest deposit up to 1% larger |
 | Timing check | Computed from that data. Uses the block time of your deposit when you paste its hash, otherwise the time you choose, counted back from when the data was last read |
 | Umbrellas behind the first screen | One per real transfer, coloured by amount. Where each one walks is decorative |
 | Paid in and taken out, first screen | A real pair from the data until you type. After that, up to four of the wallets that paid in your amount, and you in white |
