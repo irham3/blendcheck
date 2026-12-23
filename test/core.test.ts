@@ -8,6 +8,7 @@ import { decodeFlow } from '../src/core/decode.ts'
 import { APP_REQUEST_URL, requestLink } from '../src/core/link.ts'
 import { actionLink } from '../src/core/app.ts'
 import { ownDeposit, transactionHash } from '../src/core/own.ts'
+import { hoursForCompany, joinedSince, rushedWithdrawals } from '../src/core/timing.ts'
 import type { Flow } from '../src/core/types.ts'
 
 const TOKEN = '0x55d398326f99059ff775485246999027b3197955'
@@ -91,7 +92,7 @@ describe('request link', () => {
 
 describe('own deposit', () => {
   const hash = `0x${'ab'.repeat(32)}`
-  it('reads a hash from a BscScan address and counts what came after', () => {
+  it('reads a hash from a BscScan address and finds the deposit', () => {
     expect(transactionHash(`https://bscscan.com/tx/${hash.toUpperCase().replace('0X', '0x')}`)).toBe(hash)
     expect(transactionHash(`${hash}00`)).toBeNull()
     const flows = [
@@ -101,12 +102,38 @@ describe('own deposit', () => {
       flow('b', '5', { time: 3 }),
       flow('c', '5', { time: 4, direction: 'withdraw' }),
     ]
-    expect(ownDeposit(flows, hash)).toMatchObject({ joinedSince: 1, takenSince: 1 })
+    expect(ownDeposit(flows, hash)?.wallet).toBe('a')
     expect(ownDeposit([flow('a', '5', { tx: hash, direction: 'withdraw' })], hash)).toBeNull()
   })
 
   it('opens the AnomaPay screen for the chosen direction', () => {
     expect(actionLink('withdraw', 'USDT')).toBe('https://anomapay.app/personal/withdraw?token=bsc%3Ausdt')
+  })
+})
+
+describe('timing', () => {
+  const HOUR = 3600
+  const flows = [
+    flow('a', '5', { time: 10 * HOUR }),
+    flow('b', '9', { time: 11 * HOUR }),
+    flow('b', '9', { time: 12 * HOUR }),
+    flow('c', '4', { time: 12 * HOUR }),
+    flow('d', '5', { time: 13 * HOUR, kind: 'swap' }),
+    flow('x', '5', { time: 10.5 * HOUR, direction: 'withdraw' }),
+    flow('y', '3', { time: 12.5 * HOUR, direction: 'withdraw' }),
+    flow('z', '3', { time: 20 * HOUR, direction: 'withdraw' }),
+  ]
+
+  it('counts other wallets that later paid in enough, once each', () => {
+    expect(joinedSince(flows, TOKEN, 5n, 10 * HOUR)).toBe(1)
+    expect(joinedSince(flows, TOKEN, 4n, 10 * HOUR, 'c')).toBe(1)
+    expect(joinedSince(flows, TOKEN, 5n, 12 * HOUR)).toBe(0)
+  })
+
+  it('finds how far back company reaches, and the withdrawals time alone gives away', () => {
+    expect(hoursForCompany(flows, TOKEN, 5n, 14 * HOUR, 2)).toBe(4)
+    expect(hoursForCompany(flows, TOKEN, 5n, 14 * HOUR, 3)).toBeNull()
+    expect(rushedWithdrawals(flows)).toEqual({ rushed: 2, single: 1 })
   })
 })
 

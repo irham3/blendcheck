@@ -1,4 +1,4 @@
-import type { Level } from '../core/crowd.ts'
+import { CROWD_MIN, type Level } from '../core/crowd.ts'
 import type { Direction } from '../core/types.ts'
 
 export interface Verdict {
@@ -29,4 +29,18 @@ export function verdictFor(direction: Direction, level: Level, wallets: number, 
   }
   const note = level === 'crowd' ? 'That is real cover.' : 'That is thin cover.'
   return { headline, detail: `If yours is one of them, a watcher has to pick between ${wallets} wallets. ${note}` }
+}
+
+/** Rounded for reading: "3 hours", "4 days". */
+export function duration(hours: number): string {
+  const [value, unit] = hours < 1 ? [Math.max(Math.round(hours * 60), 1), 'minute'] : hours < 48 ? [Math.round(hours), 'hour'] : [Math.round(hours / 24), 'day']
+  return `${value} ${unit}${value === 1 ? '' : 's'}`
+}
+
+/** Nobody else has paid in enough since the deposit, so the time points at it. */
+export function tooSoon(amount: string, wait: number | null): Verdict {
+  return {
+    headline: 'Too soon to take it out',
+    detail: `No other wallet has paid in ${amount} or more since you did, so the time points to you. ${wait === null ? 'Few wallets move this much, so a smaller amount would find company sooner.' : `The last ${CROWD_MIN} such wallets arrived over ${duration(wait)}. Wait about that long.`}`,
+  }
 }

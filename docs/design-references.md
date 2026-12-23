@@ -4,6 +4,33 @@
 
 One umbrella per public transfer, coloured by amount. Self-hosted Big Shoulders and Hanken Grotesk, Phosphor bold icons, native controls. References: aerial photos of busy zebra crossings in rain, transit tickets, road signs and departure boards. Nothing was copied from a specific product. The mark is one of the umbrellas (`brand-src/`). This replaces the dot-field look below, which is kept as history.
 
+### What each object stands for
+
+| Object | The real thing | What its movement or change means |
+|---|---|---|
+| Umbrella | One wallet's payment into or out of AnomaPay | Same colour, same amount. White is always you |
+| "Paid in" and "Taken out" lanes | The two public transfers anyone can read | Umbrellas land when you check an amount, one per wallet that paid it in |
+| Green cover marked AnomaPay | The shielded pool | Hides what is under it. Lifts only in the "You" view |
+| Small umbrellas behind the first screen | Every wallet transfer of the chosen token | Payments in walk right, payments out walk left. Kept faint because their place means nothing |
+| Moving light in the line-up | An outsider picking a wallet | Wanders when several wallets fit, stays when one does |
+| Road with "you" on it (timing) | Deposits of the last two weeks, oldest on the left | Move yourself: umbrellas to your right paid in after you and count as cover |
+| Umbrellas on the kerb (split) | Shared amounts that make up yours | Drag the amount and the set changes. Grey is the rest, left inside |
+| Tag with a string | A payment request | None |
+| Road signs | Habits and limits | None |
+
+### Cold reads of the first screen (23 December 2026)
+
+Readers were fresh AI reviewers given only a desktop and a phone screenshot, not outside users.
+
+| Read | Product | User | Umbrella | Wrong or unclear, and what changed |
+|---|---|---|---|---|
+| 1, full | Right | Right | Right, from the caption | "9 of 14" read as a result, "When you paid in" unclear, "The giveaway" sounded like an airdrop, no direction between in and out. All reworded, arrows added |
+| 1, headline covered | Right | Right | Right | Same points, and the form sat below the fold on a phone. The intro is shorter there now |
+| 2, full | Right | Right | Right, from the caption | "Does taking this out point back to one deposit?" read as a second question, now a statement that also says nothing is sent. "Who shares it" and "Split it" in the menu got plain names |
+| 2, headline covered | Right | Right | Right | "Pause other payments" sounded like real money, now "Pause animation". "Put money in" did not name AnomaPay, now the question above it does |
+
+Still open: readers who do not know AnomaPay get one line about it, and the street itself is read as decoration.
+
 ## Earlier round
 
 Principles only. No layout, asset, copy or brand was taken. All were viewed on 20 December 2026.

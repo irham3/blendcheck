@@ -24,8 +24,9 @@
     <a class="skip" href="#amount">Skip to the amount check</a>
     <nav aria-label="Sections">
       <a class="brand" href="./"><span data-umbrella="#ff5a43"></span>Blendcheck</a>
-      <a href="#giveaway">The giveaway</a>
-      <a href="#pickout">Line-up</a>
+      <a href="#giveaway">How it happens</a>
+      <a href="#pickout">Shared amounts</a>
+      <a href="#timing">When to take out</a>
       <a href="#split">Split an amount</a>
       <a href="#how">Limits</a>
       <a class="go" href="#top">Check mine</a>
@@ -35,31 +36,38 @@
       <canvas id="pool" aria-hidden="true"></canvas>
       <div class="intro">
         <h1>Does your amount <em>give you away?</em></h1>
-        <p class="lede">Put 137.42 in, take 137.42 out, and anyone can guess it was you. Check your number before you move it.</p>
+        <p class="lede">AnomaPay hides your payment, but not the amounts you pay in and take out. If they match, anyone can link them to you. Check yours first.</p>
+        <p id="basis"></p>
       </div>
 
       <div id="open">
-        <p class="key" id="key"><span><i data-umbrella="#ff5a43"></i>Each umbrella is one real transfer, coloured by amount</span><span><i data-umbrella="#8b93a5"></i>Never paid in</span></p>
+        <div id="street">
+          <div class="side"><h2>Paid in <small>public</small></h2><ul id="paid-in" aria-hidden="true"></ul><p><b id="paid-in-amount"></b><span id="paid-in-who"></span></p></div>
+          <p class="cover"><strong>AnomaPay</strong><span>private inside</span></p>
+          <div class="side"><h2>Taken out <small>public</small></h2><ul id="taken-out" aria-hidden="true"></ul><p><b id="taken-out-amount"></b><span id="taken-out-who"></span></p></div>
+        </div>
         <p id="spotlit" aria-live="polite"></p>
-        <button id="pause" type="button">Pause crossing</button>
+        <p class="key">One umbrella is one wallet’s payment. Same colour, same amount</p>
+        <button id="pause" type="button">Pause animation</button>
       </div>
 
       <div class="card">
-        <h2><span data-umbrella="#ff5a43"></span>Check a figure</h2>
+        <h2><span data-umbrella="#ff5a43"></span>Check your amount</h2>
         <form id="check" novalidate>
           <fieldset class="switch">
-            <legend>What are you about to do?</legend>
+            <legend>What will you do in AnomaPay?</legend>
             <label><input type="radio" name="direction" value="withdraw" checked /><span class="lamp">Take money out</span></label>
             <label><input type="radio" name="direction" value="deposit" /><span class="lamp">Put money in</span></label>
           </fieldset>
           <p id="mode-note"></p>
           <div class="figure">
-            <label class="field">Amount<input id="amount" name="amount" inputmode="decimal" autocomplete="off" placeholder="2.5" aria-describedby="amount-error" /></label>
+            <label class="field">Amount<input id="amount" name="amount" inputmode="decimal" autocomplete="off" placeholder="e.g. 2.5" aria-describedby="amount-error" /></label>
             <label class="field">Token<select id="token" name="token"></select></label>
+            <label class="field" id="paid-field">When paid in<select id="paid" name="paid"></select></label>
           </div>
           <p id="amount-error" class="error" role="alert"></p>
         </form>
-        <p class="examples">Try <button type="button" data-try="3">3</button> <button type="button" data-try="7.42">7.42</button> <button type="button" data-try="0.5">0.5</button> <span class="own">or paste a deposit hash</span></p>
+        <p class="examples">Try <button type="button" data-try="3">3</button> <button type="button" data-try="7.42">7.42</button> <button type="button" data-try="0.5">0.5</button> <span class="own">or a deposit hash above</span></p>
         <section id="verdict" aria-live="polite">
           <h3 id="headline"></h3>
           <p id="detail"></p>
@@ -129,11 +137,24 @@
         </div>
       </section>
 
+      <section class="clock" id="timing" aria-labelledby="timing-title">
+        <div class="clock-head">
+          <h2 id="timing-title">Too soon gives you away too</h2>
+          <p><strong id="rushed"></strong> withdrawals made within an hour of a large enough deposit could be linked to a single wallet by time alone</p>
+        </div>
+        <div id="clock">
+          <ul id="road" aria-hidden="true"></ul>
+          <label class="field"><span>When did you pay in? Every umbrella to the right of yours paid in after you</span><input id="ago" class="range" type="range" min="0" step="1" /></label>
+          <ol id="ticks" aria-hidden="true"></ol>
+          <p class="result" aria-live="polite"><strong id="clock-odds"></strong><span id="clock-note"></span></p>
+        </div>
+      </section>
+
       <section class="split" id="split" aria-labelledby="split-title">
         <div>
           <h2 id="split-title">Odd number? Try common ones</h2>
           <p>Drag the amount. It breaks into figures more than one wallet has deposited. Space the pieces days apart, or they can be added back together.</p>
-          <label class="field">Amount to move<input id="slide" type="range" step="any" /></label>
+          <label class="field">Amount to move<input id="slide" class="range" type="range" step="any" /></label>
           <p id="sum" aria-live="polite"></p>
         </div>
         <div class="kerb">
@@ -149,7 +170,7 @@
         <ol>
           <li><span class="sign" data-icon="exact"></span><h3>Use a shared figure</h3><p>Pick a number other wallets have deposited.</p></li>
           <li><span class="sign" data-icon="mirror"></span><h3>Don't mirror your deposit</h3><p>Taking out what you put in is the easiest pair to find.</p></li>
-          <li><span class="sign" data-icon="wait"></span><h3>Don't rush back out</h3><p>A withdrawal minutes after a deposit can link you, whatever the figure.</p></li>
+          <li><span class="sign" data-icon="wait"></span><h3>Don't rush back out</h3><p>Wait until other wallets have paid in after you.</p></li>
         </ol>
         </div>
       </section>
@@ -176,7 +197,7 @@
         </div>
         <div class="signpost">
           <details><summary><span data-icon="hint"></span>A matching amount is a hint, not proof</summary><p>Money can move privately inside the pool before it comes out.</p></details>
-          <details><summary><span data-icon="exact"></span>Only exact figures are checked</summary><p>Amounts that add up to a deposit, or a withdrawal minutes after it, can still link you.</p></details>
+          <details><summary><span data-icon="exact"></span>Only exact amounts and time are checked</summary><p>Several withdrawals that add up to one deposit can still link you. So can a wallet you use on both sides.</p></details>
           <details><summary><span data-icon="skip"></span>Some transfers are left out</summary><p>Swap legs, the move from the older forwarder, and history before that move.</p></details>
           <details><summary><span data-icon="local"></span>Nothing you type leaves this page</summary><p>There is no wallet connection and no server. A transaction hash is looked up in the data that came with the page.</p></details>
         </div>

@@ -2,15 +2,15 @@
 
 ## Who Blendcheck helps against
 
-A watcher who reads public BNB Chain data and pairs an AnomaPay withdrawal with a deposit by its amount. The watcher sees token, amount, wallet, block and time on the way in and out, and nothing about holdings inside the pool.
+A watcher who reads public BNB Chain data and pairs an AnomaPay withdrawal with a deposit by its amount or by how soon it follows. The watcher sees token, amount, wallet, block and time on the way in and out, and nothing about holdings inside the pool.
 
 ## What it does about it
 
-It counts the wallets that deposited exactly your figure, warns when that is none or one, and suggests shared figures.
+It counts the wallets that deposited exactly your figure, warns when that is none or one, and suggests shared figures. For a withdrawal it also counts the other wallets that deposited at least that much since you did, and warns when there are none.
 
 ## What it does not cover
 
-- Sums, timing, gas funding, address reuse and anything off chain.
+- Sums, gas funding, address reuse and anything off chain.
 - A watcher who also runs infrastructure you connect to (RPC, indexer, network).
 - Changes after the data was read. The page shows the block it was read to.
 
