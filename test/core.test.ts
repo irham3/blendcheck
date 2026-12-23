@@ -3,7 +3,7 @@ import bs58 from 'bs58'
 import { describe, expect, it } from 'vitest'
 import { parseAmount } from '../src/core/amount.ts'
 import { CALL_FORWARDER, ERC20_FORWARDER, LEGACY_FORWARDER, TRANSFER_TOPIC } from '../src/core/chain.ts'
-import { crowdFor, groupByAmount, levelFor, splitIntoPopular, exposedPair } from '../src/core/crowd.ts'
+import { crowdFor, groupByAmount, nearestDeposit, levelFor, splitIntoPopular, exposedPair } from '../src/core/crowd.ts'
 import { decodeFlow } from '../src/core/decode.ts'
 import { APP_REQUEST_URL, requestLink } from '../src/core/link.ts'
 import { actionLink } from '../src/core/app.ts'
@@ -108,6 +108,18 @@ describe('own deposit', () => {
 
   it('opens the AnomaPay screen for the chosen direction', () => {
     expect(actionLink('withdraw', 'USDT')).toBe('https://anomapay.app/personal/withdraw?token=bsc%3Ausdt')
+  })
+})
+
+describe('nearestDeposit', () => {
+  const groups = groupByAmount([flow('a', '200'), flow('b', '201'), flow('c', '300', { direction: 'withdraw' })], TOKEN)
+
+  it('pairs a withdrawal with the closest deposit up to 1% larger, and nothing else', () => {
+    expect(nearestDeposit(groups, 199n)?.amount).toBe(200n)
+    expect(nearestDeposit(groups, 198n)?.amount).toBe(200n)
+    expect(nearestDeposit(groups, 197n)).toBeNull()
+    expect(nearestDeposit(groups, 299n)).toBeNull()
+    expect(nearestDeposit(groups, 202n)).toBeNull()
   })
 })
 

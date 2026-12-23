@@ -6,7 +6,7 @@ import tokenData from '../../data/tokens.json'
 import { formatAmount, parseAmount } from '../core/amount.ts'
 import { actionLink } from '../core/app.ts'
 import { ERC20_FORWARDER } from '../core/chain.ts'
-import { CROWD_MIN, crowdFor, groupByAmount, levelFor, loneFigures, popularAmounts, splitIntoPopular, type AmountCrowd } from '../core/crowd.ts'
+import { CROWD_MIN, crowdFor, groupByAmount, levelFor, loneFigures, nearestDeposit, popularAmounts, splitIntoPopular, type AmountCrowd } from '../core/crowd.ts'
 import { hoursForCompany, joinedSince } from '../core/timing.ts'
 import { ownDeposit, transactionHash } from '../core/own.ts'
 import type { Direction, Flow, Snapshot, Token } from '../core/types.ts'
@@ -21,7 +21,7 @@ import { setUpRequest } from './request.ts'
 import { setUpStory } from './story.ts'
 import { drawStreet } from './street.ts'
 import { colourMap, decorate } from './umbrella.ts'
-import { tooSoon, verdictFor } from './verdict.ts'
+import { closeTo, tooSoon, verdictFor } from './verdict.ts'
 
 const snapshot = snapshotData as Snapshot
 const walletFlows = snapshot.flows.filter((flow) => flow.kind === 'wallet')
@@ -70,10 +70,11 @@ function check(): void {
   const paidAt = paidTime()
   const crowd = crowdFor(groups, units ?? 0n)
   const others = units === null || paidAt === null || direction() === 'deposit' ? null : joinedSince(snapshot.flows, token.address, units, paidAt, mine?.wallet)
-  const byAmount = levelFor(direction(), crowd.depositors)
+  const near = units !== null && direction() === 'withdraw' && crowd.depositors === 0 ? nearestDeposit(groups, units) : null
+  const byAmount = levelFor(direction(), near?.depositors ?? crowd.depositors)
   const soon = others === 0 && byAmount !== 'one'
   drawPool(transfers, colours)
-  drawStreet({ flows: snapshot.flows, token, groups, colours, direction: direction(), figure: units, soon })
+  drawStreet({ flows: snapshot.flows, token, groups, colours, direction: direction(), figure: units, near, soon })
   explainMode()
   drawLineup({ token, groups, colours, direction: direction(), figure: units })
   drawSplitter(token, groups, colours, units)
@@ -109,7 +110,9 @@ function check(): void {
   const label = `${formatAmount(units, token.decimals)} ${token.symbol}`
   const verdict = soon
     ? tooSoon(label, hoursForCompany(snapshot.flows, token.address, units, snapshot.updatedAt, CROWD_MIN))
-    : verdictFor(direction(), level, crowd.depositors, label)
+    : near
+      ? closeTo(label, `${formatAmount(near.amount, token.decimals)} ${token.symbol}`, near.depositors)
+      : verdictFor(direction(), level, crowd.depositors, label)
   verdictCard.dataset['level'] = level
   headline.textContent = verdict.headline
   detail.textContent = verdict.detail

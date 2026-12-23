@@ -42,6 +42,19 @@ export function crowdFor(groups: Map<bigint, AmountCrowd>, amount: bigint): Amou
   return groups.get(amount) ?? { amount, depositors: 0, deposits: 0, withdrawals: 0 }
 }
 
+/**
+ * The deposited amount an outsider would pair with a withdrawal nobody deposited exactly: the closest one
+ * that is at most 1% larger, the gap a fee or rounding leaves. Null when there is none.
+ */
+export function nearestDeposit(groups: Map<bigint, AmountCrowd>, amount: bigint): AmountCrowd | null {
+  let nearest: AmountCrowd | null = null
+  for (const group of groups.values()) {
+    if (group.depositors === 0 || group.amount <= amount || (group.amount - amount) * 100n > group.amount) continue
+    if (!nearest || group.amount < nearest.amount) nearest = group
+  }
+  return nearest
+}
+
 export function levelFor(direction: Direction, depositors: number): Level {
   if (depositors === 0) return direction === 'deposit' ? 'alone' : 'unmatched'
   if (depositors === 1) return 'one'
