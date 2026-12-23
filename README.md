@@ -7,7 +7,7 @@ Check whether an amount, or the moment you move it, gives you away before you pa
 [![Build and deploy](https://github.com/irham3/blendcheck/actions/workflows/pages.yml/badge.svg)](https://github.com/irham3/blendcheck/actions/workflows/pages.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Live: **https://blendcheck.vercel.app/** (no wallet, no account). Demo video: not recorded yet.
+Live: **https://blendcheck.vercel.app/** (no wallet, no account). Demo video: recorded, not uploaded yet.
 
 ![7.42 USDT split into figures other wallets have deposited, with the rest left inside](docs/result.png)
 
