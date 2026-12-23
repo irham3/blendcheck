@@ -59,12 +59,13 @@
           </div>
           <p id="amount-error" class="error" role="alert"></p>
         </form>
-        <p class="examples">Try <button type="button" data-try="3">3</button> <button type="button" data-try="7.42">7.42</button> <button type="button" data-try="0.5">0.5</button></p>
+        <p class="examples">Try <button type="button" data-try="3">3</button> <button type="button" data-try="7.42">7.42</button> <button type="button" data-try="0.5">0.5</button> <span class="own">or paste a deposit hash</span></p>
         <section id="verdict" aria-live="polite">
           <h3 id="headline"></h3>
           <p id="detail"></p>
           <p id="counts"></p>
-          <a id="split-link" href="#split" hidden>Split it into shared figures</a>
+          <p class="next"><a id="act" target="_blank" rel="noreferrer" hidden></a> <a id="split-link" href="#split" hidden>Split it into shared figures</a></p>
+          <p id="act-note" role="status"></p>
         </section>
       </div>
     </header>
@@ -177,7 +178,7 @@
           <details><summary><span data-icon="hint"></span>A matching amount is a hint, not proof</summary><p>Money can move privately inside the pool before it comes out.</p></details>
           <details><summary><span data-icon="exact"></span>Only exact figures are checked</summary><p>Amounts that add up to a deposit, or a withdrawal minutes after it, can still link you.</p></details>
           <details><summary><span data-icon="skip"></span>Some transfers are left out</summary><p>Swap legs, the move from the older forwarder, and history before that move.</p></details>
-          <details><summary><span data-icon="local"></span>Nothing you type leaves this page</summary><p>There is no wallet connection and no server.</p></details>
+          <details><summary><span data-icon="local"></span>Nothing you type leaves this page</summary><p>There is no wallet connection and no server. A transaction hash is looked up in the data that came with the page.</p></details>
         </div>
         <p class="wordmark" aria-hidden="true">Blendcheck</p>
       </section>

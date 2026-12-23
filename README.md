@@ -27,6 +27,7 @@ Source: transfers of AnomaPay's forwarder on BNB Chain since the current forward
 
 - [Deposit 3 USDT](https://irham3.github.io/blendcheck/#token=USDT&direction=deposit&amount=3): other wallets have used this figure.
 - [Withdraw 7.42 USDT](https://irham3.github.io/blendcheck/#token=USDT&direction=withdraw&amount=7.42): nobody deposited it, and the page suggests shared figures that cover it.
+- Paste the transaction hash of your own AnomaPay deposit as the amount: the page reads its figure and says how many wallets have joined it since.
 - Scroll to "Follow one figure through the pool" and switch between "A watcher" and "You".
 
 Counts move as the pool is used.
@@ -68,7 +69,9 @@ The amount you type is compared in your browser. It is kept in the URL fragment 
 | Amount grading | Computed from that data, exact figures only |
 | Umbrellas on the crossing | One per real transfer, coloured by amount. Where each one walks is decorative |
 | "Follow one figure through the pool" | An illustration of the steps. The figure and wallet count in it are real |
-| Request link | Built in the browser. Not yet tried against a signed-in AnomaPay account |
+| Request link | Built in the browser. On 23 December 2026 the live AnomaPay app opened one as "Pay the requested amount", 3 USDT on BNB Chain, without a login. Nobody has paid one yet |
+| "Take USDT out" and "Put USDT into" buttons | Open AnomaPay's own screen with the token chosen and copy the amount. The address was read from the app's code; the screen behind the login has not been tried |
+| Looking up your deposit by hash | Searches the stored transfers in your browser. Nothing is sent |
 | Shielded transfers | Not read. They are private |
 
 ## Run it
@@ -100,7 +103,7 @@ The portal rate-limits. The updater saves after each slice, so rerun it if it st
 
 ## How AnomaPay is used
 
-The tool is about AnomaPay's own pool. Forwarder addresses and the token list come from the live AnomaPay configuration. `@anomaorg/anoma-app-sdk` validates the pay address for request links. The link format (`/personal/pay/<base58>`) was read from the anomapay.app bundle and is not a documented API.
+Every check ends in an AnomaPay action: the app's withdraw or deposit screen with the token chosen, or a payment request for a figure other wallets share. The counts come from AnomaPay's own pool. Forwarder addresses and the token list come from the live AnomaPay configuration. `@anomaorg/anoma-app-sdk` validates the pay address for request links. The link format (`/personal/pay/<base58>`) was read from the anomapay.app bundle and is not a documented API.
 
 ## Privacy limits
 

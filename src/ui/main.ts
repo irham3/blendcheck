@@ -4,8 +4,10 @@ import './style.css'
 import snapshotData from '../../data/flows.json'
 import tokenData from '../../data/tokens.json'
 import { formatAmount, parseAmount } from '../core/amount.ts'
+import { actionLink } from '../core/app.ts'
 import { ERC20_FORWARDER } from '../core/chain.ts'
 import { crowdFor, groupByAmount, levelFor, loneFigures, popularAmounts, splitIntoPopular } from '../core/crowd.ts'
+import { ownDeposit, transactionHash } from '../core/own.ts'
 import type { Direction, Flow, Snapshot, Token } from '../core/types.ts'
 import { byId, element } from './dom.ts'
 import { setUpSplitter, showBoard, showGiveaway } from './extras.ts'
@@ -22,6 +24,9 @@ const snapshot = snapshotData as Snapshot
 const walletFlows = snapshot.flows.filter((flow) => flow.kind === 'wallet')
 const activity = (token: Token): number => walletFlows.filter((flow) => flow.token === token.address).length
 const tokens = (tokenData as Token[]).filter((token) => activity(token) > 0).sort((a, b) => activity(b) - activity(a))
+
+const date = (seconds: number): string => new Date(seconds * 1000).toLocaleDateString('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
+const blockNumber = new Intl.NumberFormat('en-US').format(snapshot.lastBlock)
 
 const form = byId<HTMLFormElement>('check')
 const amountInput = byId<HTMLInputElement>('amount')
@@ -42,7 +47,11 @@ function check(): void {
   const token = selectedToken()
   const units = parseAmount(amountInput.value, token.decimals)
   const invalid = amountInput.value.trim() !== '' && units === null
-  byId('amount-error').textContent = invalid ? 'Enter a number above zero, such as 2.5' : ''
+  byId('amount-error').textContent = !invalid
+    ? ''
+    : transactionHash(amountInput.value)
+      ? `No deposit with that hash up to ${date(snapshot.updatedAt)}. It may be newer, a swap or a withdrawal.`
+      : 'Enter a number above zero, such as 2.5'
   amountInput.setAttribute('aria-invalid', String(invalid))
 
   const groups = groupByAmount(snapshot.flows, token.address)
@@ -67,6 +76,9 @@ function check(): void {
   const headline = byId('headline')
   const detail = byId('detail')
   const splitLink = byId('split-link')
+  const act = byId<HTMLAnchorElement>('act')
+  byId('act-note').textContent = ''
+  act.hidden = true
   if (units === null) {
     const { lone, total } = loneFigures(groups)
     delete verdictCard.dataset['level']
@@ -83,17 +95,43 @@ function check(): void {
   verdictCard.dataset['level'] = level
   headline.textContent = verdict.headline
   detail.textContent = verdict.detail
-  byId('counts').textContent = `Public record for this exact figure: ${crowd.deposits} in, ${crowd.withdrawals} out.`
+  byId('counts').textContent = crowd.deposits + crowd.withdrawals === 0 ? '' : `Public record for this exact figure: ${crowd.deposits} in, ${crowd.withdrawals} out.`
   splitLink.hidden = direction() !== 'withdraw' || crowd.depositors >= 2 || splitIntoPopular(groups, units).parts.length === 0
+  // One next step at a time: a figure that needs changing gets no shortcut to the withdraw screen.
+  act.hidden = !splitLink.hidden || (level === 'one' && direction() === 'withdraw')
+  act.href = actionLink(direction(), token.symbol)
+  act.textContent = direction() === 'withdraw' ? `Take ${token.symbol} out in AnomaPay` : `Put ${token.symbol} into AnomaPay`
   enter(verdictCard)
+}
+
+/** AnomaPay's screen opens with the token chosen but takes no amount, so the figure goes to the clipboard. */
+function copyFigure(): void {
+  const figure = amountInput.value.trim().replace(',', '.')
+  const note = byId('act-note')
+  navigator.clipboard.writeText(figure).then(
+    () => (note.textContent = `${figure} copied. Paste it as the amount in AnomaPay.`),
+    () => (note.textContent = `Type ${figure} as the amount in AnomaPay.`),
+  )
+}
+
+/** A pasted transaction hash becomes the figure of that deposit. */
+function readOwnDeposit(): void {
+  const hash = transactionHash(amountInput.value)
+  const own = hash && ownDeposit(snapshot.flows, hash)
+  const token = own && tokens.find((candidate) => candidate.address === own.deposit.token)
+  if (!own || !token) return
+  form.querySelector<HTMLInputElement>('input[value="withdraw"]')!.checked = true
+  pick(formatAmount(BigInt(own.deposit.amount), token.decimals), token.symbol)
+  const plural = (count: number, noun: string): string => `${count} ${noun}${count === 1 ? '' : 's'}`
+  byId('counts').textContent = `Since your deposit of ${date(own.deposit.time)}: ${plural(own.joinedSince, 'more wallet')} in, ${plural(own.takenSince, 'withdrawal')} out.`
 }
 
 /** Says what the two choices change, and which umbrellas the crossing has just picked out. */
 function explainCheck(token: Token, transfers: readonly Flow[], units: bigint | null): void {
   byId('mode-note').textContent =
     direction() === 'withdraw'
-      ? 'We check whether taking out this figure points back to one deposit.'
-      : 'We check how many wallets you would stand among after paying this figure in.'
+      ? 'Does taking this out point back to one deposit?'
+      : 'How many wallets would you stand among?'
   const note = byId('spotlit')
   byId('key').hidden = units !== null
   if (units === null) {
@@ -109,13 +147,12 @@ function explainCheck(token: Token, transfers: readonly Flow[], units: bigint | 
 }
 
 function describeSource(): void {
-  const date = (seconds: number): string => new Date(seconds * 1000).toLocaleDateString('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
   const contract = element('a', 'forwarder contract')
   contract.href = `https://bscscan.com/address/${ERC20_FORWARDER}#tokentxns`
   contract.rel = 'noreferrer'
   const since = walletFlows[0] ? ` from ${date(walletFlows[0].time)}` : ''
   byId('source').replaceChildren(
-    `${walletFlows.length} public transfers${since} to block ${new Intl.NumberFormat('en-US').format(snapshot.lastBlock)}, read on ${date(snapshot.updatedAt)}. Verify them on the `,
+    `${walletFlows.length} public transfers${since} to block ${blockNumber}, read on ${date(snapshot.updatedAt)}. Verify them on the `,
     contract,
     '.',
   )
@@ -152,7 +189,11 @@ function pick(value: string, symbol?: string): void {
 }
 
 form.addEventListener('submit', (event) => event.preventDefault())
-form.addEventListener('input', update)
+form.addEventListener('input', () => {
+  update()
+  readOwnDeposit()
+})
+byId('act').addEventListener('click', copyFigure)
 for (const button of document.querySelectorAll<HTMLButtonElement>('[data-try]')) {
   button.addEventListener('click', () => pick(button.dataset['try']!, 'USDT'))
 }
