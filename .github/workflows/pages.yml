@@ -1,4 +1,6 @@
 name: pages
+# Hosted on GitHub Pages until the repository variable SITE_HOST is set to vercel.
+# Vercel then needs the secrets VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID.
 on:
   push:
     branches: [main]
@@ -16,8 +18,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      name: ${{ vars.SITE_HOST == 'vercel' && 'vercel' || 'github-pages' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -41,8 +42,18 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - if: vars.SITE_HOST == 'vercel'
+        run: |
+          npx --yes vercel@69.8.0 pull --yes --environment=production --token="$VERCEL_TOKEN"
+          npx --yes vercel@69.8.0 build --prod --token="$VERCEL_TOKEN"
+          npx --yes vercel@69.8.0 deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: vars.SITE_HOST != 'vercel'
         with:
           path: dist
-      - id: deployment
+      - if: vars.SITE_HOST != 'vercel'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
