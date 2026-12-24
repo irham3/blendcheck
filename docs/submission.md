@@ -1,5 +1,7 @@
 # AnomaPay track: criteria and where each is met
 
+<img src="brand/anomapay-plate.svg" height="26" alt="" align="center" /> Uses [AnomaPay](https://anomapay.app/) &nbsp; <picture><source media="(prefers-color-scheme: dark)" srcset="../public/brand/partners/bnb-chain-logo.svg" /><img src="../public/brand/partners/bnb-chain-logo-black.svg" height="20" alt="Built on BNB Chain" align="center" /></picture>
+
 Read again on the [hackathon page](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) on 23 December 2026. The criteria are marked provisional and carry no weights.
 
 | Criterion | Where it is met | State |

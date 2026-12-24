@@ -9,6 +9,8 @@ One umbrella per public transfer, coloured by amount. Self-hosted Big Shoulders 
 | Object | The real thing | What its movement or change means |
 |---|---|---|
 | Umbrella | One wallet's payment into or out of AnomaPay | Same colour, same amount. White is always you |
+| AnomaPay's logo on a cream sign | The shop front of the pool | The mark is red, grey and black, so it sits on a light board and is never recoloured |
+| BNB Chain's logo on the road | The public chain itself | Marks the two ends anyone can read |
 | "Paid in" and "Taken out" lanes | The two public transfers anyone can read | Umbrellas land when you check an amount, one per wallet that paid it in |
 | Green cover marked AnomaPay | The shielded pool | Hides what is under it. Lifts only in the "You" view |
 | Small umbrellas behind the first screen | Every wallet transfer of the chosen token | Payments in walk right, payments out walk left. Kept faint because their place means nothing |

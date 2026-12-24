@@ -7,6 +7,8 @@ Check whether an amount, or the moment you move it, gives you away before you pa
 [![Build and deploy](https://github.com/irham3/blendcheck/actions/workflows/pages.yml/badge.svg)](https://github.com/irham3/blendcheck/actions/workflows/pages.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
+Built on <a href="https://www.bnbchain.org/"><picture><source media="(prefers-color-scheme: dark)" srcset="public/brand/partners/bnb-chain-logo.svg" /><img src="public/brand/partners/bnb-chain-logo-black.svg" height="22" alt="BNB Chain" align="center" /></picture></a> &nbsp; Uses <a href="https://anomapay.app/"><img src="docs/brand/anomapay-plate.svg" height="30" alt="" align="center" /> AnomaPay</a>
+
 Live: **https://blendcheck.vercel.app/** (no wallet, no account). Demo video: recorded, not uploaded yet.
 
 ![7.42 USDT split into figures other wallets have deposited, with the rest left inside](docs/result.png)
@@ -134,3 +136,5 @@ More: [threat model](THREAT-MODEL.md), [track requirements](docs/submission.md),
 ## License
 
 [MIT](LICENSE)
+
+The BNB Chain and AnomaPay logos belong to their owners, who do not endorse this project. Sources: [public/brand/partners/SOURCES.md](public/brand/partners/SOURCES.md).

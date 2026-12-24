@@ -71,7 +71,13 @@ nav .go { background: var(--ink); color: #fff; border-radius: 9px; padding: .45r
 .cover::after { left: auto; right: -14px; }
 .cover { position: relative; display: grid; place-content: center; text-align: center; border-radius: 14px; background: repeating-linear-gradient(135deg, #0b7667 0 18px, #0a6b5e 18px 36px); box-shadow: 0 12px 20px -6px #000b; }
 .cover strong { font: 850 clamp(1.2rem, 2vw, 1.7rem)/1.1 var(--head); }
-.cover span { font-size: .85rem; font-weight: 700; }
+.cover > span { margin-top: .3rem; font-size: .85rem; font-weight: 700; }
+/* A shop sign: AnomaPay's mark is red, grey and black, so it needs a light board. */
+.plate { display: inline-flex; align-items: center; justify-content: center; gap: .4em; padding: .3em .55em; border-radius: 8px; background: var(--paint); color: var(--ink); white-space: nowrap; }
+.plate img { width: 1.25em; height: auto; }
+.cover .plate, .roof .plate { flex-direction: column; gap: .15em; justify-self: center; }
+.side small { padding: 2px 4px; border-radius: 4px; background: #2c3344; white-space: nowrap; }
+.side small img { width: 18px; height: auto; margin-left: 2px; vertical-align: -4px; }
 /* A traffic island: umbrellas pass behind it, so the words stay on calm ground. */
 .intro { padding: clamp(1.1rem, 2.6vw, 2.2rem); border: 12px solid transparent; border-radius: 40px; background: linear-gradient(#2a303d, #2a303d) padding-box, repeating-linear-gradient(90deg, #d9d3c4 0 46px, #9d988c 46px 49px) border-box; box-shadow: 0 16px 26px -8px #0009; }
 h1 { font-size: clamp(2.9rem, 6vw, 4.8rem); line-height: .92; }
@@ -149,9 +155,11 @@ h2 + p { margin-top: .7rem; }
 #scene { position: relative; flex: 1; min-height: 0; overflow: hidden; container-type: size; background: var(--road); border-radius: 30px; box-shadow: 0 30px 50px -28px #000c; }
 .zebra { position: absolute; inset: 30% 0 auto; height: 34%; opacity: .3; background: repeating-linear-gradient(90deg, var(--paint) 0 34px, transparent 34px 74px); }
 .roof { position: absolute; z-index: 3; left: 37%; width: 26%; top: 7%; bottom: 7%; display: grid; place-content: center; text-align: center; padding: .5rem; color: #fff; border-radius: 24px; background: repeating-linear-gradient(135deg, #0b7667 0 22px, #0a6b5e 22px 44px); box-shadow: 0 26px 40px -12px #000b; }
-#scene[data-view=you] .roof { align-content: start; padding-top: 1rem; background: #0b766780; outline: 4px dashed #ffffffb0; outline-offset: -10px; }
-.roof { transition: background .3s; }
-.roof strong { font: 850 clamp(1.3rem, min(3vw, 9cqh), 2.6rem)/1 var(--head); }
+#scene[data-view=you] .roof { align-content: start; padding-top: 1.5rem; background: #0b766780; outline: 4px dashed #ffffffb0; outline-offset: -10px; }
+.roof { transition: background .3s; justify-items: center; gap: .5rem; }
+.chain { position: absolute; z-index: 1; top: 7%; left: 3%; display: flex; align-items: center; gap: .6rem; color: #fff; font-weight: 700; }
+.chain img, .built span > img[alt="BNB Chain"] { width: 128px; height: auto; }
+.roof strong { font: 850 clamp(1.2rem, min(2.5vw, 8cqh), 2.2rem)/1.05 var(--head); }
 .roof span { font-size: clamp(.8rem, 4.5cqh, 1.05rem); }
 #walker { position: absolute; z-index: 2; top: 28%; left: 0; display: grid; grid-template-columns: 100%; justify-items: center; width: clamp(60px, 24cqh, 110px); }
 #walker > span:first-child { width: 100%; aspect-ratio: 1; filter: drop-shadow(0 16px 12px #0009); }
@@ -263,6 +271,10 @@ h2 + p { margin-top: .7rem; }
 .limits h2 { font-size: clamp(2.2rem, 4vw, 3.6rem); }
 .limits h2 + p, #source { margin-top: 1rem; }
 .limits a { color: var(--taxi); }
+.built, .built > span { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.6rem; }
+.built > span { flex-wrap: nowrap; gap: .6rem; }
+.built { margin-top: 1.6rem; font-weight: 700; }
+.marks { grid-column: 1 / -1; font-size: .9rem; }
 /* Street signs on one post. */
 .signpost { position: relative; display: grid; gap: 1rem; align-content: start; padding: 30px 0 40px; }
 .signpost::before { content: ''; position: absolute; inset: 0 auto 0 calc(50% - 11px); width: 22px; border-radius: 11px 11px 0 0; background: linear-gradient(90deg, #a8adb8, #e8eaee 40%, #7f8694); }
@@ -313,6 +325,7 @@ noscript p { padding: 24px; background: #fff; }
   .side p { font-size: .8rem; }
   .side b { font-size: 1rem; padding: 0 .35rem; }
   .cover strong { font-size: 1.05rem; }
+  .chain { top: 7px; left: 14px; font-size: .85rem; }
   .cover span { font-size: .75rem; }
   .figure { grid-template-columns: minmax(0, 1fr) 92px 104px; gap: .4rem; }
   .card .field select { font-size: .85rem; padding: 0 .3rem; }
@@ -328,7 +341,10 @@ noscript p { padding: 24px; background: #fff; }
   .signpost details { width: 95%; }
   .note { width: 47%; }
   .note h3 { font-size: .9rem; gap: .25rem; padding-inline: .4rem; white-space: nowrap; }
-  .roof strong { font-size: 1.15rem; }
+  .roof strong { font-size: .95rem; }
+  .roof .plate { padding: .3em; }
+  /* Below the footprints, which cross the middle of the roof on a narrow road. */
+  #scene[data-view=watcher] .roof { align-content: end; padding-bottom: 1.2rem; }
   .note p { font-size: .75rem; padding-inline: .4rem; }
   .roof { left: 31%; width: 38%; border-radius: 16px; }
 }
@@ -365,7 +381,8 @@ noscript p { padding: 24px; background: #fff; }
   nav .brand { font-size: 1.3rem; }
   .watch-head h2 { width: auto; margin-right: auto; font-size: 1.8rem; }
   .watch-head p, .roof span { display: none; }
-  #walker { top: 8%; z-index: 4; width: clamp(56px, 20cqh, 110px); }
+  .chain { top: 2%; }
+  #walker { top: 15%; z-index: 4; width: clamp(56px, 20cqh, 110px); }
   #tag { margin-top: .2rem; font-size: 1rem; }
   .note h3 { font-size: .95rem; padding-block: .1rem; }
   .note p { font-size: .75rem; padding-block: .2rem; }
@@ -385,7 +402,9 @@ noscript p { padding: 24px; background: #fff; }
   .side svg { width: 38px; }
   .side p { font-size: .75rem; line-height: 1.15; }
   .side b { font-size: .95rem; line-height: 1.15; }
-  .cover strong { font-size: 1.15rem; }
+  .cover strong { font-size: 1rem; line-height: 1; }
+  .cover .plate { padding: .2em .4em; }
+  .cover > span { margin-top: .1rem; }
   .cover span { font-size: .75rem; }
   .figure { grid-template-columns: minmax(0, 1fr) 84px 112px; gap: .4rem; }
   .card .field select { font-size: .85rem; }

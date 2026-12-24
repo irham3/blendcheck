@@ -42,9 +42,9 @@
 
       <div id="open">
         <div id="street">
-          <div class="side"><h2>Paid in <small>public</small></h2><ul id="paid-in" aria-hidden="true"></ul><p><b id="paid-in-amount"></b><span id="paid-in-who"></span></p></div>
-          <p class="cover"><strong>AnomaPay</strong><span>private inside</span></p>
-          <div class="side"><h2>Taken out <small>public</small></h2><ul id="taken-out" aria-hidden="true"></ul><p><b id="taken-out-amount"></b><span id="taken-out-who"></span></p></div>
+          <div class="side"><h2>Paid in <small>public <img src="./brand/partners/bnb-chain-symbol.svg" alt="on BNB Chain" width="96" height="96" /></small></h2><ul id="paid-in" aria-hidden="true"></ul><p><b id="paid-in-amount"></b><span id="paid-in-who"></span></p></div>
+          <p class="cover"><strong class="plate"><img src="./brand/partners/anomapay-icon.svg" alt="" width="48" height="48" />AnomaPay</strong><span>private inside</span></p>
+          <div class="side"><h2>Taken out <small>public <img src="./brand/partners/bnb-chain-symbol.svg" alt="on BNB Chain" width="96" height="96" /></small></h2><ul id="taken-out" aria-hidden="true"></ul><p><b id="taken-out-amount"></b><span id="taken-out-who"></span></p></div>
         </div>
         <p id="spotlit" aria-live="polite"></p>
         <p class="key">One umbrella is one wallet’s payment. Same colour, same amount</p>
@@ -112,7 +112,8 @@
         <div id="scene">
           <div class="zebra" aria-hidden="true"></div>
           <div id="walker" aria-hidden="true"><span data-umbrella="#ff5a43"></span><span id="tag"></span></div>
-          <div class="roof"><strong>Inside AnomaPay</strong><span id="roof-note"></span></div>
+          <p class="chain">Public on <img src="./brand/partners/bnb-chain-logo.svg" alt="BNB Chain" width="319" height="56" /></p>
+          <div class="roof"><strong class="plate"><img src="./brand/partners/anomapay-icon.svg" alt="" width="48" height="48" />Inside AnomaPay</strong><span id="roof-note"></span></div>
           <svg id="trail" aria-hidden="true"></svg>
           <div class="note" id="note-in"><h3><span data-icon="inn"></span>Way in: deposit</h3><p></p></div>
           <div class="note" id="note-out"><h3><span data-icon="out"></span>Way out: withdraw</h3><p></p></div>
@@ -194,6 +195,7 @@
           <h2 id="how-title">How it works, and what it cannot tell you</h2>
           <p>Blendcheck reads every token transfer into and out of AnomaPay's forwarder contract on BNB Chain. Someone watching the chain sees the same list and can pair a withdrawal with a deposit of the same figure.</p>
           <p id="source"></p>
+          <p class="built"><span>Built on <img src="./brand/partners/bnb-chain-logo.svg" alt="BNB Chain" width="319" height="56" /></span> <span>Uses <span class="plate"><img src="./brand/partners/anomapay-icon.svg" alt="" width="48" height="48" />AnomaPay</span></span></p>
         </div>
         <div class="signpost">
           <details><summary><span data-icon="hint"></span>A matching amount is a hint, not proof</summary><p>Money can move privately inside the pool before it comes out.</p></details>
@@ -201,6 +203,7 @@
           <details><summary><span data-icon="skip"></span>Some transfers are left out</summary><p>Swap legs, the move from the older forwarder, and history before that move.</p></details>
           <details><summary><span data-icon="local"></span>Nothing you type leaves this page</summary><p>There is no wallet connection and no server. A transaction hash is looked up in the data that came with the page.</p></details>
         </div>
+        <p class="marks">The BNB Chain and AnomaPay logos belong to their owners, who do not endorse Blendcheck.</p>
         <p class="wordmark" aria-hidden="true">Blendcheck</p>
       </section>
     </main>
