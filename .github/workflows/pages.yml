@@ -33,7 +33,11 @@ jobs:
           path: data/flows.json
           key: flows-${{ hashFiles('data/*.json', 'src/core/decode.ts') }}-${{ github.run_id }}
           restore-keys: flows-${{ hashFiles('data/*.json', 'src/core/decode.ts') }}-
+      # The public data portal is sometimes overloaded. The site then ships with the last data it read,
+      # which it shows with its date.
       - run: npm run data:update
+        continue-on-error: true
+        timeout-minutes: 6
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: ${{ !cancelled() }}
         with:
