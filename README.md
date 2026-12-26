@@ -9,7 +9,7 @@ Check whether an amount, or the moment you move it, gives you away before you pa
 
 Built on <a href="https://www.bnbchain.org/"><picture><source media="(prefers-color-scheme: dark)" srcset="public/brand/partners/bnb-chain-logo.svg" /><img src="public/brand/partners/bnb-chain-logo-black.svg" height="22" alt="BNB Chain" align="center" /></picture></a> &nbsp; Uses <a href="https://anomapay.app/"><img src="docs/brand/anomapay-plate.svg" height="30" alt="" align="center" /> AnomaPay</a>
 
-Live: **https://blendcheck.vercel.app/** (no wallet, no account). Demo video: recorded, not uploaded yet.
+Live: **https://blendcheck.pages.dev/** (no wallet, no account). Demo video: recorded, not uploaded yet.
 
 ![7.42 USDT split into figures other wallets have deposited, with the rest left inside](docs/result.png)
 
@@ -27,10 +27,10 @@ Counted on 23 December 2026. Source: transfers of AnomaPay's forwarder on BNB Ch
 
 ## Try it in a minute
 
-- [Deposit 3 USDT](https://blendcheck.vercel.app/#token=USDT&direction=deposit&amount=3): other wallets have used this figure.
-- [Withdraw 7.42 USDT](https://blendcheck.vercel.app/#token=USDT&direction=withdraw&amount=7.42): nobody deposited it, and the page suggests shared figures that cover it.
+- [Deposit 3 USDT](https://blendcheck.pages.dev/#token=USDT&direction=deposit&amount=3): other wallets have used this figure.
+- [Withdraw 7.42 USDT](https://blendcheck.pages.dev/#token=USDT&direction=withdraw&amount=7.42): nobody deposited it, and the page suggests shared figures that cover it.
 - Paste the transaction hash of your own AnomaPay deposit as the amount: the page reads its amount and time, and counts the wallets that have paid in enough since then.
-- [Withdraw 3 USDT an hour after paying in](https://blendcheck.vercel.app/#token=USDT&direction=withdraw&amount=3&paid=5): the timing check answers even though three wallets share the amount.
+- [Withdraw 3 USDT an hour after paying in](https://blendcheck.pages.dev/#token=USDT&direction=withdraw&amount=3&paid=5): the timing check answers even though three wallets share the amount.
 - Scroll to "Follow one figure through the pool" and switch between "A watcher" and "You".
 
 Counts move as the pool is used.
