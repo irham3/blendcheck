@@ -9,7 +9,7 @@ Check whether an amount, or the moment you move it, gives you away before you pa
 
 Built on <a href="https://www.bnbchain.org/"><picture><source media="(prefers-color-scheme: dark)" srcset="public/brand/partners/bnb-chain-logo.svg" /><img src="public/brand/partners/bnb-chain-logo-black.svg" height="22" alt="BNB Chain" align="center" /></picture></a> &nbsp; Uses <a href="https://anomapay.app/"><img src="docs/brand/anomapay-plate.svg" height="30" alt="" align="center" /> AnomaPay</a>
 
-Live: **https://blendcheck.vercel.app/** (no wallet, no account). Demo video: recorded, not uploaded yet.
+Live: **https://blendcheck.pages.dev/** (no wallet, no account). Demo video: recorded, not uploaded yet.
 
 ![7.4 USDT split into figures other wallets have deposited, with the rest left inside](docs/result.png)
 
@@ -18,19 +18,19 @@ Live: **https://blendcheck.vercel.app/** (no wallet, no account). Demo video: re
 AnomaPay hides what happens inside its pool. The token, amount and wallet on the way in and on the way out stay public. Deposit 137.42 USDT, withdraw 137.42 USDT later, and anyone can pair the two.
 
 ```mermaid
-pie showData title USDT figures deposited, by how many wallets used them (23 Dec 2026)
+pie showData title USDT figures by wallets that used them
   "One wallet only" : 9
   "Two or more wallets" : 5
 ```
 
-Source: transfers of AnomaPay's forwarder on BNB Chain since the current forwarder went live, stored in [data/flows.json](data/flows.json). The live site recomputes this as data arrives.
+Counted on 23 December 2026. Source: transfers of AnomaPay's forwarder on BNB Chain since the current forwarder went live, stored in [data/flows.json](data/flows.json). The live site recomputes this as data arrives.
 
 ## Try it in a minute
 
-- [Deposit 3 USDT](https://blendcheck.vercel.app/#token=USDT&direction=deposit&amount=3): other wallets have used this figure.
-- [Withdraw 7.42 USDT](https://blendcheck.vercel.app/#token=USDT&direction=withdraw&amount=7.42): nobody deposited it, and the page suggests shared figures that cover it.
+- [Deposit 3 USDT](https://blendcheck.pages.dev/#token=USDT&direction=deposit&amount=3): other wallets have used this figure.
+- [Withdraw 7.42 USDT](https://blendcheck.pages.dev/#token=USDT&direction=withdraw&amount=7.42): nobody deposited it, and the page suggests shared figures that cover it.
 - Paste the transaction hash of your own AnomaPay deposit as the amount: the page reads its amount and time, and counts the wallets that have paid in enough since then.
-- [Withdraw 3 USDT an hour after paying in](https://blendcheck.vercel.app/#token=USDT&direction=withdraw&amount=3&paid=5): the timing check answers even though three wallets share the amount.
+- [Withdraw 3 USDT an hour after paying in](https://blendcheck.pages.dev/#token=USDT&direction=withdraw&amount=3&paid=5): the timing check answers even though three wallets share the amount.
 - Scroll to "Follow one figure through the pool" and switch between "A watcher" and "You".
 
 Counts move as the pool is used.
