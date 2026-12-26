@@ -1,4 +1,4 @@
-![Blendcheck: does your amount give you away?](public/og.png)
+![Blendcheck: can your amount be traced?](public/og.png)
 
 # <img src="docs/brand/mark.svg" width="28" alt="" /> Blendcheck
 
@@ -11,7 +11,7 @@ Built on <a href="https://www.bnbchain.org/"><picture><source media="(prefers-co
 
 Live: **https://blendcheck.pages.dev/** (no wallet, no account). Demo video: recorded, not uploaded yet.
 
-![7.4 USDT split into figures other wallets have deposited, with the rest left inside](docs/result.png)
+![7.4 USDT split into amounts other wallets have paid in, with the rest left inside](docs/result.png)
 
 ## The problem
 
@@ -31,7 +31,8 @@ Counted on 23 December 2026. Source: transfers of AnomaPay's forwarder on BNB Ch
 - [Withdraw 7.42 USDT](https://blendcheck.pages.dev/#token=USDT&direction=withdraw&amount=7.42): nobody deposited it, and the page suggests shared figures that cover it.
 - Paste the transaction hash of your own AnomaPay deposit as the amount: the page reads its amount and time, and counts the wallets that have paid in enough since then.
 - [Withdraw 3 USDT an hour after paying in](https://blendcheck.pages.dev/#token=USDT&direction=withdraw&amount=3&paid=5): the timing check answers even though three wallets share the amount.
-- Scroll to "Follow one figure through the pool" and switch between "A watcher" and "You".
+- Scroll to "How an amount gets traced" and switch between 0.1 and 1 USDT.
+- New to AnomaPay? [How it works](https://blendcheck.pages.dev/how-it-works) explains who does what, the words used and what each answer means.
 
 Counts move as the pool is used.
 
@@ -84,7 +85,7 @@ The amount you type is compared in your browser. It is kept in the URL fragment 
 | Timing check | Computed from that data. Uses the block time of your deposit when you paste its hash, otherwise the time you choose, counted back from when the data was last read |
 | Umbrellas behind the first screen | One per wallet and amount paid in, for the chosen token. Yellow ones paid in the amount you are checking. Where each one stands is decorative |
 | Example on the first screen | 0.1 USDT, a real amount from the data, until you change it |
-| "Follow one figure through the pool" | An illustration of the steps. The figure and wallet count in it are real |
+| "How an amount gets traced" | An illustration of the steps. The amount and wallet count in it are real |
 | Request link | Built in the browser. On 23 December 2026 the live AnomaPay app opened one as "Pay the requested amount", 3 USDT on BNB Chain, without a login. Nobody has paid one yet |
 | "Take USDT out" and "Put USDT into" buttons | Open AnomaPay's own screen with the token chosen and copy the amount. The address was read from the app's code; the screen behind the login has not been tried |
 | Looking up your deposit by hash | Searches the stored transfers in your browser. Nothing is sent |
