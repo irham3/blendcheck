@@ -11,7 +11,7 @@ Built on <a href="https://www.bnbchain.org/"><picture><source media="(prefers-co
 
 Live: **https://blendcheck.vercel.app/** (no wallet, no account). Demo video: recorded, not uploaded yet.
 
-![7.42 USDT split into figures other wallets have deposited, with the rest left inside](docs/result.png)
+![7.4 USDT split into figures other wallets have deposited, with the rest left inside](docs/result.png)
 
 ## The problem
 
@@ -82,8 +82,8 @@ The amount you type is compared in your browser. It is kept in the URL fragment 
 | Pool data | Real BNB Chain mainnet transfers, checkable with `npm run data:verify` |
 | Amount check | Computed from that data: exact figures, and for a withdrawal also the closest deposit up to 1% larger |
 | Timing check | Computed from that data. Uses the block time of your deposit when you paste its hash, otherwise the time you choose, counted back from when the data was last read |
-| Umbrellas behind the first screen | One per real transfer, coloured by amount. Where each one walks is decorative |
-| Paid in and taken out, first screen | A real pair from the data until you type. After that, up to four of the wallets that paid in your amount, and you in white |
+| Umbrellas behind the first screen | One per wallet and amount paid in, for the chosen token. Yellow ones paid in the amount you are checking. Where each one stands is decorative |
+| Example on the first screen | 0.1 USDT, a real amount from the data, until you change it |
 | "Follow one figure through the pool" | An illustration of the steps. The figure and wallet count in it are real |
 | Request link | Built in the browser. On 23 December 2026 the live AnomaPay app opened one as "Pay the requested amount", 3 USDT on BNB Chain, without a login. Nobody has paid one yet |
 | "Take USDT out" and "Put USDT into" buttons | Open AnomaPay's own screen with the token chosen and copy the amount. The address was read from the app's code; the screen behind the login has not been tried |
