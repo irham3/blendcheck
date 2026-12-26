@@ -18,12 +18,12 @@ Live: **https://blendcheck.vercel.app/** (no wallet, no account). Demo video: re
 AnomaPay hides what happens inside its pool. The token, amount and wallet on the way in and on the way out stay public. Deposit 137.42 USDT, withdraw 137.42 USDT later, and anyone can pair the two.
 
 ```mermaid
-pie showData title USDT figures deposited, by how many wallets used them (23 Dec 2026)
+pie showData title USDT figures by wallets that used them
   "One wallet only" : 9
   "Two or more wallets" : 5
 ```
 
-Source: transfers of AnomaPay's forwarder on BNB Chain since the current forwarder went live, stored in [data/flows.json](data/flows.json). The live site recomputes this as data arrives.
+Counted on 23 December 2026. Source: transfers of AnomaPay's forwarder on BNB Chain since the current forwarder went live, stored in [data/flows.json](data/flows.json). The live site recomputes this as data arrives.
 
 ## Try it in a minute
 
