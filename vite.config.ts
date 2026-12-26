@@ -23,7 +23,10 @@ export default defineConfig({
   build: {
     assetsInlineLimit: 0,
     // Three.js loads after the page works. In two files it stays under the bundler's size limit.
-    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'three-core', test: /three\.core/ }] } } },
+    rolldownOptions: {
+      input: ['index.html', 'how-it-works.html'],
+      output: { codeSplitting: { groups: [{ name: 'three-core', test: /three\.core/ }] } },
+    },
   },
   plugins: [contentSecurityPolicy],
   optimizeDeps: { exclude: ['@anomaorg/arm-bindings'] },

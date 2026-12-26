@@ -2,6 +2,7 @@ import { formatAmount } from '../core/amount.ts'
 import { groupByAmount, popularAmounts } from '../core/crowd.ts'
 import { mainToken, snapshot, withSymbol } from './data.ts'
 import { byId, copyFrom } from './dom.ts'
+import { resize } from './transitions.ts'
 
 /** Offers the most shared figure as a payment request. The SDK is loaded only when someone asks for a link. */
 export function setUpRequest(): void {
@@ -35,8 +36,10 @@ export function setUpRequest(): void {
     const { href, message } = await build(input.value.trim())
     // A slower answer for older text must not replace a newer one.
     if (own !== run) return
-    byId('link-status').textContent = message
-    byId('link-actions').hidden = !href
+    resize(byId('request-result'), () => {
+      byId('link-status').textContent = message
+      byId('link-actions').hidden = !href
+    })
     if (href) link.href = href
   })
   copy.addEventListener('click', () => copyFrom(copy, link.href))

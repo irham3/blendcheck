@@ -28,6 +28,8 @@ export function icon(name: 'umbrella' | 'in' | 'out'): SVGSVGElement {
 /** Copies text and says on the button itself whether it worked. */
 export function copyFrom(button: HTMLButtonElement, text: string): void {
   const label = (button.dataset['label'] ??= button.textContent)
+  // The shorter message must not shrink the button.
+  button.style.minWidth = `${button.offsetWidth}px`
   const say = (message: string) => () => {
     button.textContent = message
     setTimeout(() => (button.textContent = label), 1800)

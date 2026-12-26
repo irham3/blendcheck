@@ -3,6 +3,7 @@ import { groupByAmount, splitIntoPopular, type AmountCrowd } from '../core/crowd
 import type { Token } from '../core/types.ts'
 import { plural, snapshot, withSymbol } from './data.ts'
 import { byId, copyFrom, element, icon } from './dom.ts'
+import { appear } from './transitions.ts'
 
 const slider = byId<HTMLInputElement>('slide')
 
@@ -22,6 +23,13 @@ function planLine(label: string, units: bigint, token: Token, className = ''): H
   return item
 }
 
+/** Only the lines that were not there before move in, so dragging the slider stays calm. */
+function swap(list: HTMLElement, items: HTMLElement[]): void {
+  const before = new Set([...list.children].map((item) => item.textContent))
+  list.replaceChildren(...items)
+  if (before.size > 0) appear(items.filter((item) => !before.has(item.textContent)))
+}
+
 export function drawSplit(token: Token, groups: Map<bigint, AmountCrowd>): void {
   const units = parseAmount(Number(slider.value).toFixed(1), token.decimals)!
   const { parts, rest } = splitIntoPopular(groups, units)
@@ -36,8 +44,8 @@ export function drawSplit(token: Token, groups: Map<bigint, AmountCrowd>): void 
     pieces.push(left)
     plan.push(planLine('Keep inside', rest, token, 'keep'))
   }
-  byId('parts').replaceChildren(...pieces)
-  byId('plan').replaceChildren(...plan)
+  swap(byId('parts'), pieces)
+  swap(byId('plan'), plan)
   byId('split-note').textContent = parts.length ? 'Based on public data so far. It lowers the odds of a match, it does not guarantee privacy' : `No common ${token.symbol} amount fits in this yet`
 }
 

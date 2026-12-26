@@ -28,30 +28,32 @@ export function setUpFigures(pick: (value: string) => void, chooseToken: (token:
     return input
   })
 
-  function column(group: AmountCrowd, index: number, token: Token, figure: bigint | null): HTMLLIElement {
+  function column(group: AmountCrowd, token: Token): HTMLLIElement {
     const item = element('li')
     const button = element('button')
     const stack = element('span', '', 'st')
     button.type = 'button'
-    button.setAttribute('aria-pressed', String(group.amount === figure))
     button.setAttribute('aria-label', `${withSymbol(group.amount, token)}, ${plural(group.depositors, 'wallet')}`)
     stack.append(...Array.from({ length: Math.min(group.depositors, TALLEST) }, () => icon('umbrella')))
     button.append(stack, element('span', formatAmount(group.amount, token.decimals), 'lb'))
-    button.addEventListener('click', () => {
-      pick(formatAmount(group.amount, token.decimals))
-      bars.children[index]?.querySelector('button')?.focus({ preventScroll: true })
-    })
+    button.addEventListener('click', () => pick(formatAmount(group.amount, token.decimals)))
     item.append(button)
     return item
   }
+
+  let drawn: Token | null = null
 
   return (token, groups, figure) => {
     for (const input of inputs) input.checked = input.value === token.address
     const paidIn = [...groups.values()].filter((group) => group.depositors > 0).sort((a, b) => b.depositors - a.depositors || (a.amount < b.amount ? -1 : 1))
     const { lone, total } = loneFigures(groups)
-    byId('figure-count').textContent = `${plural(paidIn.reduce((sum, group) => sum + group.deposits, 0), 'deposit')} so far`
+    byId('figure-count').textContent = `${plural(paidIn.reduce((sum, group) => sum + group.deposits, 0), 'payment')} in so far`
     byId('figures-title').textContent = `${lone} of ${total} ${token.symbol} amounts came from a single wallet`
-    bars.replaceChildren(...paidIn.slice(0, COLUMNS).map((group, index) => column(group, index, token, figure)))
+    const shown = paidIn.slice(0, COLUMNS)
+    // The columns are kept while the token is the same, so the highlight can fade from one to the next.
+    if (drawn !== token) bars.replaceChildren(...shown.map((group) => column(group, token)))
+    drawn = token
+    for (const [index, group] of shown.entries()) bars.children[index]!.querySelector('button')!.setAttribute('aria-pressed', String(group.amount === figure))
     describe(token, figure, figure === null ? 0 : crowdFor(groups, figure).depositors, paidIn.length - COLUMNS)
   }
 }

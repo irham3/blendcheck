@@ -10,10 +10,10 @@ const SPRING = { type: 'spring', bounce: 0 } as const
 const navHeight = (): number => document.querySelector<HTMLElement>('.nav')!.offsetHeight
 let lenis: Lenis | null = null
 
-/** Brings a section under the navbar, then runs `after`. */
+/** Brings a section under the navbar, as `scroll-padding-top` says, then runs `after`. */
 export function goTo(selector: string, after?: () => void): void {
   if (lenis) {
-    lenis.scrollTo(selector, { offset: -navHeight(), onComplete: () => after?.() })
+    lenis.scrollTo(selector, { onComplete: () => after?.() })
     return
   }
   document.querySelector(selector)?.scrollIntoView()
@@ -25,24 +25,9 @@ export function refreshVerdict(): void {
   if (!reducedMotion) animate(byId('verdict'), { opacity: [0.2, 1], y: [6, 0] }, { duration: 0.28, ease: [0.23, 1, 0.32, 1] })
 }
 
-/** Splits the statement into words, so it can light up as it is read. */
-function splitClaim(): void {
-  const claim = byId('claim')
-  const words = [...claim.childNodes].flatMap((node) =>
-    (node.textContent ?? '').split(/(\s+)/).map((text) => {
-      if (!text.trim()) return document.createTextNode(text)
-      const word = document.createElement('span')
-      word.textContent = text
-      word.classList.toggle('key', node.nodeName === 'EM')
-      return word
-    }),
-  )
-  claim.replaceChildren(...words)
-}
-
 function startScrolling(): void {
   gsap.registerPlugin(ScrollTrigger)
-  const scroller = new Lenis({ anchors: { offset: -navHeight() } })
+  const scroller = new Lenis({ anchors: true })
   scroller.on('scroll', ScrollTrigger.update)
   gsap.ticker.add((seconds) => scroller.raf(seconds * 1000))
   gsap.ticker.lagSmoothing(0)
@@ -69,8 +54,6 @@ function followRoute(): void {
 }
 
 function scrollScenes(): void {
-  splitClaim()
-  gsap.fromTo('#claim span', { opacity: 0.22 }, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: '.claim', start: 'top 72%', end: 'bottom 68%', scrub: 0.4 } })
   gsap.fromTo('.stage', { backgroundPositionY: '20%' }, { backgroundPositionY: '80%', ease: 'none', scrollTrigger: { trigger: '.stage', scrub: true } })
   gsap.fromTo('.end', { backgroundPositionY: '10%' }, { backgroundPositionY: '70%', ease: 'none', scrollTrigger: { trigger: '.end', scrub: true } })
   gsap.from('.reading', { y: 70, ease: 'none', scrollTrigger: { trigger: '.stage', start: 'top 90%', end: 'top 30%', scrub: 0.5 } })
@@ -79,6 +62,8 @@ function scrollScenes(): void {
 
 /** Plays once when its section arrives. Only what it animated is cleared, so sizes set by the data survive. */
 function arrive(targets: string, trigger: string, vars: gsap.TweenVars): void {
+  // A shared link can open on an amount that leaves a list empty.
+  if (!document.querySelector(targets)) return
   gsap.from(targets, { ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger, start: 'top 82%', once: true }, ...vars })
 }
 
@@ -88,7 +73,7 @@ function entrances(): void {
   arrive('#bars svg', '.plot', { y: -60, opacity: 0, duration: 0.55, stagger: { amount: 0.45 } })
   arrive('#road li:not(.you)', '#road', { x: -50, opacity: 0, duration: 0.7, stagger: { amount: 0.3 } })
   arrive('#parts li', '#parts', { scaleX: 0, transformOrigin: 'left', duration: 0.6, stagger: 0.07 })
-  for (const cell of document.querySelectorAll('.cell')) inView(cell, () => void animate(cell, { opacity: [0, 1], y: [26, 0] }, { ...SPRING, duration: 0.7 }), { amount: 0.15 })
+  for (const cell of document.querySelectorAll('.cell, .job')) inView(cell, () => void animate(cell, { opacity: [0, 1], y: [26, 0] }, { ...SPRING, duration: 0.7 }), { amount: 0.15 })
   inView('.near', () => void animate('.near .hit', { opacity: [0, 1], x: [-24, 0] }, { ...SPRING, duration: 0.8, delay: 0.25 }))
   inView('.faq', () => void animate('.faq details', { opacity: [0, 1], y: [18, 0] }, { ...SPRING, delay: stagger(0.06), duration: 0.5 }), { amount: 0.3 })
   press('.btn', (button) => {

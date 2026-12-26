@@ -22,9 +22,11 @@ function place(hours: number): number | null {
   return (next - 1 + (before - hours) / (before - after)) / (STOPS.length - 1)
 }
 
-function umbrellaAt(position: number, top: string, className: string): HTMLLIElement {
-  const item = element('li', '', className)
-  item.append(icon('umbrella'))
+/** Moves an umbrella that is already on the road, or puts a new one there. */
+function umbrellaAt(position: number, top: string, className: string, existing?: HTMLElement): HTMLElement {
+  const item = existing ?? element('li')
+  if (!existing) item.append(icon('umbrella'))
+  item.className = className
   item.style.left = `${position * 100}%`
   item.style.top = top
   return item
@@ -47,16 +49,20 @@ export function drawTiming(token: Token, subject: bigint, paidAt: number | null,
   slider.style.setProperty('--p', `${(stop / (STOPS.length - 1)) * 100}%`)
   slider.setAttribute('aria-valuetext', `${STOP_LABELS[stop]} ago`)
 
-  const you = umbrellaAt(position, '58px', 'you')
-  you.append(element('br'), element('b', 'you'))
+  const road = byId('road')
+  const standing = [...road.querySelectorAll<HTMLElement>('li:not(.you)')]
+  const marker = road.querySelector<HTMLElement>('.you')
+  const you = umbrellaAt(position, '58px', 'you', marker ?? undefined)
+  if (!marker) you.append(element('br'), element('b', 'you'))
   const others = walletFlows
     .filter((flow) => flow.direction === 'deposit' && flow.token === token.address && BigInt(flow.amount) >= subject && flow !== mine)
     .flatMap((flow) => {
       const at = place(hoursAgo(flow.time))
       return at === null ? [] : [{ at, after: flow.time > since }]
     })
-    .map(({ at, after }, index) => umbrellaAt(at, `${LANES[index % LANES.length]}%`, after ? 'after' : 'before'))
-  byId('road').replaceChildren(...others, you)
+    .map(({ at, after }, index) => umbrellaAt(at, `${LANES[index % LANES.length]}%`, after ? 'after' : 'before', standing[index]))
+  for (const gone of standing.slice(others.length)) gone.remove()
+  for (const item of [...others, you]) if (!item.isConnected) road.append(item)
 
   const company = joinedSince(snapshot.flows, token.address, subject, since, mine?.wallet)
   const label = withSymbol(subject, token)

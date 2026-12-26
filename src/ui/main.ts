@@ -8,6 +8,7 @@ import { CROWD_MIN, crowdFor, exposedPair, groupByAmount, levelFor, loneFigures,
 import { ownDeposit, transactionHash } from '../core/own.ts'
 import { hoursForCompany, joinedSince } from '../core/timing.ts'
 import type { Direction, Flow, Token } from '../core/types.ts'
+import { showComparison } from './compare.ts'
 import { day, mainToken, moment, plural, snapshot, tokenOf, tokens, walletFlows, withSymbol } from './data.ts'
 import { byId, element } from './dom.ts'
 import { setUpFigures } from './figures.ts'
@@ -17,6 +18,7 @@ import { goTo, refreshVerdict, startMotion } from './motion.ts'
 import { setUpRequest } from './request.ts'
 import { drawSplit, setUpSplit } from './splitter.ts'
 import { drawTiming, setUpTiming, STOP_LABELS, STOPS, stopTime } from './timing-road.ts'
+import { appear, resize } from './transitions.ts'
 import { closeTo, tooSoon, verdictFor, type Verdict } from './verdict.ts'
 
 const form = byId<HTMLFormElement>('check')
@@ -97,7 +99,7 @@ function showAnswer({ headline, detail, next }: Answer): void {
 
 function inputProblem(invalid: boolean): string {
   if (!invalid) return ''
-  return transactionHash(amountInput.value) ? `No deposit with that hash up to ${day(snapshot.updatedAt)}. It may be newer, a swap or a withdrawal` : 'Enter a number above zero, such as 2.5'
+  return transactionHash(amountInput.value) ? `No payment in with that hash up to ${day(snapshot.updatedAt)}. It may be newer, a swap or money taken out` : 'Enter a number above zero, such as 2.5'
 }
 
 function check(): void {
@@ -146,7 +148,7 @@ function restoreState(): void {
 
 function update(): void {
   saveState()
-  check()
+  resize(byId('console'), check)
 }
 
 /** Sets the amount from elsewhere on the page. */
@@ -184,7 +186,10 @@ function checkFlow(flow: Flow): void {
 function copyFigure(): void {
   if (act.target !== '_blank') return
   const figure = amountInput.value.trim().replace(',', '.')
-  const say = (text: string) => () => (byId('act-note').textContent = text)
+  const say = (text: string) => () => {
+    byId('act-note').textContent = text
+    appear([byId('act-note')])
+  }
   navigator.clipboard.writeText(figure).then(say(`${figure} copied`), say(`Type ${figure} there`))
 }
 
@@ -244,6 +249,10 @@ setUpTiming((stop) => {
 setUpSplit(selectedToken)
 setUpRequest()
 fillTape()
+showComparison((amount) => {
+  pick(amount, mainToken.symbol)
+  goTo('#top')
+})
 showHashExample()
 describeSource()
 listen()

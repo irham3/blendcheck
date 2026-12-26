@@ -20,6 +20,7 @@ interface Drawing {
   plates: SVGGElement[]
   inside: SVGGElement
   receipt: SVGGElement
+  finding: SVGGElement | null
 }
 
 const YELLOW = '#ffc62b'
@@ -99,6 +100,19 @@ function vaultSign(x: number, y: number): SVGGElement {
   )
 }
 
+/** What Blendcheck adds to the picture, sitting on the line that links the two ends. */
+function findingSign({ x, y }: Point, count: number): SVGGElement {
+  const text = count === 1 ? 'Blendcheck finds 1 match' : `Blendcheck finds ${count} matches`
+  const half = count === 1 ? 118 : 128
+  return svg(
+    'g',
+    { transform: `translate(${x} ${Math.max(y, 24)})` },
+    svg('rect', { x: -half, y: -17, width: half * 2, height: 34, rx: 6, class: 'card' }),
+    umbrella({ x: 20 - half, y: 0 }, 22),
+    label(38 - half, 5, text, 'cn', 'start'),
+  )
+}
+
 /** The wallets that paid the figure in, and the withdrawal of it if one came after them. */
 function readStory(figure: string): { deposits: Flow[]; withdrawal: Flow | undefined } {
   const units = parseAmount(figure, mainToken.decimals)
@@ -166,10 +180,13 @@ export function buildRoute(): void {
   const slot = svg('g', { transform: `translate(${exitPoint.x} ${exitPoint.y})` }, svg('rect', { ...RECEIPT, class: 'slot' }), label(0, 5, 'Not taken out yet', 'zt'), receipt)
   const sign = vaultSign(vault.x, vault.y + slab / 2 + (wide ? 50 : 34))
 
+  const middleArc = trace(arcs[Math.floor(count / 2)]!)
+  const finding = wide ? findingSign(middleArc.path.getPointAtLength(middleArc.length / 2), count) : null
+
   board.setAttribute('viewBox', `0 0 ${width} ${height}`)
-  board.replaceChildren(...(wide ? zones(width, height) : []), ...arcs, ...rails, ...entries, exit, ...entering, leaving, stack, sign, ...wallets.map((wallet) => umbrella(wallet, size)), ...names, slot)
-  drawing = { entries: entries.map(trace), exit: trace(exit), arcs: arcs.map(trace), entering, leaving, plates, inside, receipt }
-  byId('last-step').textContent = alone ? 'One wallet fits, so it is found' : `${count} wallets fit, so it is a guess`
+  board.replaceChildren(...(wide ? zones(width, height) : []), ...arcs, ...rails, ...entries, exit, ...entering, leaving, stack, sign, ...wallets.map((wallet) => umbrella(wallet, size)), ...names, slot, ...(finding ? [finding] : []))
+  drawing = { entries: entries.map(trace), exit: trace(exit), arcs: arcs.map(trace), entering, leaving, plates, inside, receipt, finding }
+  byId('last-step').textContent = alone ? '1 match, easy to trace' : `${count} matches, harder to trace`
   drawRoute(progress)
 }
 
@@ -186,7 +203,7 @@ function reveal({ path, length }: Trace, amount: number, traveller?: SVGGElement
 export function drawRoute(value: number): void {
   progress = value
   if (!drawing) return
-  const { entries, exit, arcs, entering, leaving, plates, inside, receipt } = drawing
+  const { entries, exit, arcs, entering, leaving, plates, inside, receipt, finding } = drawing
   const paidIn = ease(share(value, 0.04, 0.3))
   const within = ease(share(value, 0.28, 0.42)) - ease(share(value, 0.46, 0.56))
   entries.forEach((entry, index) => reveal(entry, paidIn, entering[index]))
@@ -195,6 +212,7 @@ export function drawRoute(value: number): void {
   plates.forEach((slab, index) => slab.setAttribute('transform', `translate(0 ${(1.5 - index) * (20 + within * 15)})`))
   inside.style.opacity = String(within)
   receipt.style.opacity = String(share(value, 0.64, 0.72))
+  if (finding) finding.style.opacity = String(share(value, 0.84, 0.92))
   const current = [0.28, 0.5, 0.74].filter((start) => value >= start).length
   steps.forEach((step, index) => step.classList.toggle('on', index === current))
 }

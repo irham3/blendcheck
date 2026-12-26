@@ -1,9 +1,9 @@
-import { animate, stagger } from 'motion'
 import { formatAmount } from '../core/amount.ts'
 import { exposedPair } from '../core/crowd.ts'
 import type { Flow } from '../core/types.ts'
 import { brief, mainToken, moment, tokenOf, walletFlows, withSymbol } from './data.ts'
-import { byId, element, icon, reducedMotion } from './dom.ts'
+import { byId, element, icon } from './dom.ts'
+import { appear, resize, slideThumb } from './transitions.ts'
 
 const PAGE = 6
 const newestFirst = walletFlows.filter((flow) => tokenOf(flow)).reverse()
@@ -13,6 +13,7 @@ let listed = newestFirst
 let page = Math.max(Math.floor(listed.indexOf(chosen) / PAGE), 0)
 
 const rows = byId('rows')
+const reading = byId('reading')
 const newer = byId<HTMLButtonElement>('newer')
 const older = byId<HTMLButtonElement>('older')
 const movement = (flow: Flow): string => (flow.direction === 'deposit' ? 'Paid in' : 'Taken out')
@@ -22,33 +23,41 @@ const sameFigure = (flow: Flow): boolean => flow.token === chosen.token && flow.
 function row(flow: Flow): HTMLTableRowElement {
   const token = tokenOf(flow)!
   const units = BigInt(flow.amount)
-  const line = element('tr', '', flow === chosen ? 'on' : sameFigure(flow) ? 'same' : '')
+  const line = element('tr')
   const move = element('span', '', 'mv')
   move.append(arrow(flow), movement(flow))
   const button = element('button', `${brief(units, token, 6)} ${token.symbol}`)
   button.type = 'button'
   button.title = withSymbol(units, token)
-  button.setAttribute('aria-pressed', String(flow === chosen))
   const [moveCell, amountCell] = [element('td'), element('td', '', 'm')]
   moveCell.append(move)
   amountCell.append(button)
   line.append(element('td', moment(flow.time)), moveCell, amountCell, element('td', `${flow.wallet.slice(0, 6)}…${flow.wallet.slice(-4)}`, 'w'))
   line.addEventListener('click', () => {
-    const focused = document.activeElement === button
     chosen = flow
-    draw()
-    if (focused) rows.querySelector<HTMLElement>('.on button')?.focus()
+    markRows()
+    resize(reading, drawReading)
+    appear([...reading.children].slice(1, -1), 30)
   })
   return line
+}
+
+/** The rows stay in place when another one is chosen, so their colour can change smoothly. */
+function markRows(): void {
+  for (const [index, line] of [...rows.children].entries()) {
+    const flow = listed[page * PAGE + index]!
+    line.className = flow === chosen ? 'on' : sameFigure(flow) ? 'same' : ''
+    line.querySelector('button')!.setAttribute('aria-pressed', String(flow === chosen))
+  }
 }
 
 function draw(): void {
   const start = page * PAGE
   rows.replaceChildren(...listed.slice(start, start + PAGE).map(row))
+  markRows()
   byId('page').textContent = `${start + 1} to ${Math.min(start + PAGE, listed.length)} of ${listed.length}`
   newer.disabled = page === 0
   older.disabled = start + PAGE >= listed.length
-  drawReading()
 }
 
 function drawReading(): void {
@@ -72,7 +81,7 @@ function conclusion(same: Flow[]): string {
   if (!leaving) {
     return wallets === 1 ? 'Only one wallet has paid this in. Taking out the same amount points straight back to it' : `${wallets} wallets have paid this in, so the amount alone does not single one out`
   }
-  if (wallets === 0) return 'Nobody had paid in exactly this amount before, so the figure alone points to no wallet'
+  if (wallets === 0) return 'Nobody had paid in exactly this amount before, so the amount alone points to no wallet'
   return wallets === 1 ? 'Only one wallet had paid this in before. Whoever took it out is probably the same person' : `${wallets} wallets had paid this in before, so the amount alone does not say which one took it out`
 }
 
@@ -84,12 +93,14 @@ function filter(direction: string): void {
   chosen = first
   page = 0
   draw()
-  if (!reducedMotion) animate('#rows tr', { opacity: [0, 1], x: [-10, 0] }, { delay: stagger(0.025), duration: 0.3 })
+  appear(rows.children, 25)
+  resize(reading, drawReading)
 }
 
 function turnPage(step: number): void {
   page += step
   draw()
+  appear(rows.children, 25)
 }
 
 export function setUpLedger(check: (flow: Flow) => void): void {
@@ -97,7 +108,9 @@ export function setUpLedger(check: (flow: Flow) => void): void {
   newer.addEventListener('click', () => turnPage(-1))
   older.addEventListener('click', () => turnPage(1))
   byId('reading-use').addEventListener('click', () => check(chosen))
+  slideThumb(byId('filter'))
   draw()
+  drawReading()
 }
 
 /** The strip under the hero: the latest transfers, twice over so it can loop. */

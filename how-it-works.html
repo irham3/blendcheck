@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How Blendcheck works with AnomaPay</title>
+    <meta
+      name="description"
+      content="What AnomaPay hides, what stays public on BNB Chain, and how to use Blendcheck to pick an amount that does not point back to you."
+    />
+    <link rel="canonical" href="https://blendcheck.pages.dev/how-it-works" />
+    <meta property="og:url" content="https://blendcheck.pages.dev/how-it-works" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="How Blendcheck works with AnomaPay" />
+    <meta
+      property="og:description"
+      content="What AnomaPay hides, what stays public on BNB Chain, and how to use Blendcheck to pick an amount that does not point back to you."
+    />
+    <meta property="og:image" content="https://blendcheck.pages.dev/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#08090b" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/ui/guide.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#who">Skip to the guide</a>
+    <header class="nav">
+      <div class="in">
+        <a class="brand" href="./"
+          ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg>Blendcheck</a
+        >
+        <nav aria-label="Sections">
+          <a href="#who">Who does what</a><a href="#public">What is public</a><a href="#steps-to-use">How to use it</a><a href="#answers">The answers</a
+          ><a href="#words">Words</a>
+        </nav>
+        <a class="btn light" href="./">Check an amount</a>
+      </div>
+    </header>
+    <main>
+      <section class="intro">
+        <div class="wrap">
+          <h1 class="lines"><span>How Blendcheck</span> <span>works</span></h1>
+          <p>Blendcheck tells you if an amount is easy to trace before you use it in AnomaPay. It needs no wallet and no account</p>
+        </div>
+      </section>
+      <div class="day guide">
+        <section class="frame" id="who" aria-labelledby="g1">
+          <div class="sec"><h2 id="g1">Three names, three jobs</h2></div>
+          <ul class="names" data-arrive>
+            <li>
+              <img src="./brand/partners/bnb-chain-symbol.svg" alt="" width="56" height="56" />
+              <h3>BNB Chain keeps the list</h3>
+              <p>It is a public record of token transfers. Anyone can open it and read every wallet, amount and time</p>
+            </li>
+            <li>
+              <img src="./brand/partners/anomapay-icon.svg" alt="" width="56" height="56" />
+              <h3>AnomaPay moves the money</h3>
+              <p>It is a payment app with a private pool. You pay tokens in, they move inside without being shown, and they come out to a wallet later</p>
+            </li>
+            <li>
+              <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg>
+              <h3>Blendcheck checks the amount</h3>
+              <p>It reads the public list and counts who else used your amount. It is a separate tool, not made by AnomaPay, and it never holds your money</p>
+            </li>
+          </ul>
+        </section>
+        <div class="hatch"></div>
+        <section class="frame" id="public" aria-labelledby="g2">
+          <div class="sec">
+            <h2 id="g2">AnomaPay hides the middle, not the ends</h2>
+            <p>The two ends are where an amount can give you away</p>
+          </div>
+          <div class="pad">
+            <table class="ends">
+              <thead>
+                <tr>
+                  <th scope="col">Step</th>
+                  <th scope="col">Anyone can see</th>
+                  <th scope="col">Stays hidden</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">You pay in</th>
+                  <td data-label="Anyone can see">Your wallet, the token, the amount and the time</td>
+                  <td data-label="Stays hidden">Nothing yet</td>
+                </tr>
+                <tr class="middle">
+                  <th scope="row">Inside the pool</th>
+                  <td data-label="Anyone can see">Nothing about who holds what</td>
+                  <td data-label="Stays hidden">Your balance and your private payments</td>
+                </tr>
+                <tr>
+                  <th scope="row">You take out</th>
+                  <td data-label="Anyone can see">The receiving wallet, the token, the amount and the time</td>
+                  <td data-label="Stays hidden">Which wallet paid it in</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <div class="hatch"></div>
+        <section class="frame" aria-labelledby="g3">
+          <div class="pad">
+            <div class="story">
+              <h2 id="g3">So the amount decides how easy you are to find</h2>
+              <p>An example with made-up payments</p>
+              <div class="lanes" data-arrive>
+                <article class="found">
+                  <h3>You use an odd amount</h3>
+                  <p class="move"><span>You pay in</span><b>137.42 USDT</b></p>
+                  <p class="crowd">
+                    <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg><span>Nobody else ever paid in 137.42</span>
+                  </p>
+                  <p class="move"><span>Later, out comes</span><b>137.42 USDT</b></p>
+                  <p class="end-note">Only one wallet fits, so it points to you</p>
+                </article>
+                <article>
+                  <h3>You use a common amount</h3>
+                  <p class="move"><span>You pay in</span><b>1 USDT</b></p>
+                  <p class="crowd">
+                    <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg
+                    ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg
+                    ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg
+                    ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg
+                    ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg><span>Four others paid in 1 as well</span>
+                  </p>
+                  <p class="move"><span>Later, out comes</span><b>1 USDT</b></p>
+                  <p class="end-note">Five wallets fit, so a watcher has to guess</p>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+        <div class="hatch"></div>
+        <section class="frame" id="steps-to-use" aria-labelledby="g4">
+          <div class="sec">
+            <h2 id="g4">Check before every move</h2>
+            <p>Do it when you pay in and again when you take out</p>
+          </div>
+          <ol class="use" data-arrive>
+            <li>
+              <div>
+                <h3>Say what you want to do</h3>
+                <p>Choose pay in or take out, then type the amount</p>
+              </div>
+              <div class="shot" aria-hidden="true">
+                <p class="say">I want to <span class="chip-pic">take out</span> <span class="chip-pic you">0.1</span> <span class="chip-pic">USDT</span></p>
+              </div>
+            </li>
+            <li>
+              <div>
+                <h3>Read the answer</h3>
+                <p>It shows right below what you typed</p>
+              </div>
+              <div class="shot answer" aria-hidden="true">
+                <b>Easy to trace</b><span>Only one wallet has paid in 0.1 USDT, so taking it out points to that wallet. If it is yours, take out a different amount</span>
+              </div>
+            </li>
+            <li>
+              <div>
+                <h3>Change it if it stands out</h3>
+                <p>Pick an amount more wallets used, wait longer, or split it</p>
+              </div>
+              <div class="shot picks" aria-hidden="true">
+                <p class="was">
+                  <b>0.1 USDT</b
+                  ><i
+                    ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg></i
+                  ><span>1 wallet</span>
+                </p>
+                <p>
+                  <b>3 USDT</b
+                  ><i
+                    ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg
+                    ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg
+                    ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg></i
+                  ><span>3 wallets</span>
+                </p>
+                <p>
+                  <b>1 USDT</b
+                  ><i
+                    ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg
+                    ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg
+                    ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg
+                    ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg
+                    ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg></i
+                  ><span>5 wallets</span>
+                </p>
+              </div>
+            </li>
+            <li>
+              <div>
+                <h3>Move it in AnomaPay</h3>
+                <p>The button opens AnomaPay and copies the amount. You pay there, with your own wallet</p>
+              </div>
+              <div class="shot go" aria-hidden="true"><span>1 copied</span><span class="btn you">Take USDT out in AnomaPay</span></div>
+            </li>
+          </ol>
+        </section>
+        <div class="hatch"></div>
+        <section class="frame" id="answers" aria-labelledby="g5">
+          <div class="sec">
+            <h2 id="g5">What each answer means</h2>
+            <p>Counts are from 23 December 2026 and change as more people use AnomaPay</p>
+          </div>
+          <div class="pad">
+            <ul class="answers">
+              <li>
+                <div class="shot answer">
+                  <i>1</i>
+                  <div><b>Harder to trace</b><span>5 wallets have paid in 1 USDT, so a watcher has to pick between them</span></div>
+                </div>
+                <p>Go ahead, once some time has passed</p>
+                <a href="./#token=USDT&amp;direction=withdraw&amp;amount=1" aria-label="Open this check: Harder to trace">Open this check</a>
+              </li>
+              <li>
+                <div class="shot answer">
+                  <i>3</i>
+                  <div><b>Still fairly easy to trace</b><span>Only 3 wallets have paid in 3 USDT</span></div>
+                </div>
+                <p>Look for a more common amount</p>
+                <a href="./#token=USDT&amp;direction=withdraw&amp;amount=3" aria-label="Open this check: Still fairly easy to trace">Open this check</a>
+              </li>
+              <li>
+                <div class="shot answer">
+                  <i>0.1</i>
+                  <div><b>Easy to trace</b><span>Only one wallet has paid in 0.1 USDT</span></div>
+                </div>
+                <p>Take out a different amount</p>
+                <a href="./#token=USDT&amp;direction=withdraw&amp;amount=0.1" aria-label="Open this check: Easy to trace">Open this check</a>
+              </li>
+              <li>
+                <div class="shot answer">
+                  <i>7.42</i>
+                  <div><b>This would stand out</b><span>Nobody has paid in 7.42 USDT yet, so you would be the only one</span></div>
+                </div>
+                <p>Pay in a common amount instead</p>
+                <a href="./#token=USDT&amp;direction=deposit&amp;amount=7.42" aria-label="Open this check: This would stand out">Open this check</a>
+              </li>
+              <li>
+                <div class="shot answer">
+                  <i>2.99</i>
+                  <div><b>Very close to 3 USDT</b><span>A fee explains the small gap, so it counts as a match</span></div>
+                </div>
+                <p>Move further away from 3</p>
+                <a href="./#token=USDT&amp;direction=withdraw&amp;amount=2.99" aria-label="Open this check: Very close to 3 USDT">Open this check</a>
+              </li>
+              <li>
+                <div class="shot answer">
+                  <i>1</i>
+                  <div><b>Too soon to take it out</b><span>Nobody else has paid in enough since you did</span></div>
+                </div>
+                <p>Wait for the time it suggests</p>
+                <a href="./#token=USDT&amp;direction=withdraw&amp;amount=1&amp;paid=5" aria-label="Open this check: Too soon to take it out">Open this check</a>
+              </li>
+            </ul>
+          </div>
+        </section>
+        <div class="hatch"></div>
+        <section class="frame" id="words" aria-labelledby="g6">
+          <div class="sec"><h2 id="g6">Words you will see</h2></div>
+          <dl class="words">
+            <div>
+              <dt>Wallet</dt>
+              <dd>An address on BNB Chain that holds tokens. It shows no name, but every move it makes is public</dd>
+            </div>
+            <div>
+              <dt>Pay in</dt>
+              <dd>Send tokens from your wallet into AnomaPay. Also called a deposit</dd>
+            </div>
+            <div>
+              <dt>Take out</dt>
+              <dd>Have AnomaPay send tokens to a wallet. Also called a withdrawal</dd>
+            </div>
+            <div>
+              <dt>Pool</dt>
+              <dd>The shared pot inside AnomaPay. Everyone's tokens sit together and nobody outside sees who holds what</dd>
+            </div>
+            <div>
+              <dt>Watcher</dt>
+              <dd>Anyone who reads the public list and tries to match payments. It takes no special access</dd>
+            </div>
+            <div>
+              <dt>Cover</dt>
+              <dd>The other wallets that paid in the same amount. More of them makes yours harder to pick out</dd>
+            </div>
+            <div>
+              <dt>Transaction hash</dt>
+              <dd>The receipt number of a transfer, starting with 0x. Paste it into Blendcheck and it fills in the amount and time</dd>
+            </div>
+          </dl>
+        </section>
+        <div class="hatch"></div>
+        <section class="frame limits" aria-labelledby="g7">
+          <div>
+            <h2 id="g7">Before you rely on it</h2>
+            <p>Blendcheck lowers the odds that someone links your payments. It cannot promise that nobody will</p>
+          </div>
+          <div class="faq">
+            <details open>
+              <summary>Does it hold or move my money?</summary>
+              <p>No. You type an amount and read an answer. Any payment happens in AnomaPay, with your own wallet</p>
+            </details>
+            <details>
+              <summary>Does anyone see what I type?</summary>
+              <p>The check runs in your browser and the amount is not sent anywhere. It is kept in the page link, so anyone you share that link with will see it</p>
+            </details>
+            <details>
+              <summary>What does it miss?</summary>
+              <p>Smaller amounts that add up to what you paid in, a wallet you use on both sides, and anything a watcher knows from outside the public list</p>
+            </details>
+          </div>
+        </section>
+        <div class="hatch"></div>
+        <div class="frame">
+          <div class="pad">
+            <section class="end" aria-labelledby="g8">
+              <h2 id="g8" class="lines"><span>Try it with</span> <span>your amount</span></h2>
+              <a class="btn you" href="./">Check an amount</a>
+            </section>
+          </div>
+          <footer>
+            <a class="brand" href="./"
+              ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg>Blendcheck</a
+            >
+            <p>An independent tool, not made by AnomaPay. The BNB Chain and AnomaPay logos belong to their owners, who do not endorse it</p>
+          </footer>
+        </div>
+      </div>
+    </main>
+    <svg width="0" height="0" class="defs" aria-hidden="true">
+      <symbol id="umbrella" viewBox="0 0 100 100">
+        <g transform="translate(0 0) scale(1.0) rotate(0 50 50)">
+          <path d="M50 50L96.00 50.00Q86.96 65.31 82.53 82.53Z" fill="currentColor" />
+          <path d="M50 50L82.53 82.53Q65.31 86.96 50.00 96.00Z" fill="currentColor" />
+          <path d="M50 50L82.53 82.53Q65.31 86.96 50.00 96.00Z" opacity=".2" />
+          <path d="M50 50L50.00 96.00Q34.69 86.96 17.47 82.53Z" fill="currentColor" />
+          <path d="M50 50L17.47 82.53Q13.04 65.31 4.00 50.00Z" fill="currentColor" />
+          <path d="M50 50L17.47 82.53Q13.04 65.31 4.00 50.00Z" opacity=".2" />
+          <path d="M50 50L4.00 50.00Q13.04 34.69 17.47 17.47Z" fill="currentColor" />
+          <path d="M50 50L17.47 17.47Q34.69 13.04 50.00 4.00Z" fill="currentColor" />
+          <path d="M50 50L17.47 17.47Q34.69 13.04 50.00 4.00Z" opacity=".2" />
+          <path d="M50 50L50.00 4.00Q65.31 13.04 82.53 17.47Z" fill="currentColor" />
+          <path d="M50 50L82.53 17.47Q86.96 34.69 96.00 50.00Z" fill="currentColor" />
+          <path d="M50 50L82.53 17.47Q86.96 34.69 96.00 50.00Z" opacity=".2" />
+          <circle cx="50" cy="50" r="6" fill="#181c27" />
+        </g>
+      </symbol>
+    </svg>
+  </body>
+</html>

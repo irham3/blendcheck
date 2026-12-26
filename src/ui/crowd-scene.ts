@@ -8,11 +8,6 @@ export interface CrowdItem {
   key: string
   lit: boolean
 }
-export interface TagSpot {
-  key: string
-  x: number
-  y: number
-}
 export interface CrowdScene {
   /** How far the umbrellas have opened, 0 to 1. */
   open: { value: number }
@@ -23,7 +18,6 @@ export interface CrowdScene {
 interface Options {
   still: boolean
   onFocus(x: number, y: number): void
-  onTags(spots: TagSpot[], width: number, height: number): void
 }
 interface Umbrella extends CrowdItem {
   x: number
@@ -105,7 +99,7 @@ function sunlight(): DirectionalLight {
 }
 
 /** A night crossing seen from above. Throws when the browser has no WebGL. */
-export function createCrowdScene(canvas: HTMLCanvasElement, { still, onFocus, onTags }: Options): CrowdScene {
+export function createCrowdScene(canvas: HTMLCanvasElement, { still, onFocus }: Options): CrowdScene {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' })
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFShadowMap
@@ -203,7 +197,6 @@ export function createCrowdScene(canvas: HTMLCanvasElement, { still, onFocus, on
     if (tops.instanceColor) tops.instanceColor.needsUpdate = true
     lamp.intensity = glow * 90
     renderer.render(scene, camera)
-    onTags(crowd.filter((umbrella) => !umbrella.lit && umbrella.glow <= 0.3).map((umbrella) => ({ key: umbrella.key, ...onScreen(umbrella.x, umbrella.z + 1.15) })), width, height)
   }
 
   function onScreen(x: number, z: number): { x: number; y: number } {
