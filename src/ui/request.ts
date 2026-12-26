@@ -1,42 +1,43 @@
-import { byId } from './dom.ts'
+import { formatAmount } from '../core/amount.ts'
+import { groupByAmount, popularAmounts } from '../core/crowd.ts'
+import { mainToken, snapshot, withSymbol } from './data.ts'
+import { byId, copyFrom } from './dom.ts'
 
-/** The SDK is loaded only when someone asks for a link. */
-export function setUpRequest(current: () => { amount: string; symbol: string; wallets: number } | null): () => void {
+/** Offers the most shared figure as a payment request. The SDK is loaded only when someone asks for a link. */
+export function setUpRequest(): void {
+  const best = popularAmounts(groupByAmount(snapshot.flows, mainToken.address))[0]
+  if (!best) {
+    byId('request').hidden = true
+    return
+  }
+  byId('request-figure').textContent = withSymbol(best.amount, mainToken)
+  byId('request-note').textContent = `shared by ${best.depositors} wallets`
+
   const input = byId<HTMLInputElement>('address')
-  const status = byId('link-status')
   const link = byId<HTMLAnchorElement>('link')
-  const copy = byId<HTMLButtonElement>('copy')
+  const copy = byId<HTMLButtonElement>('copy-link')
+  const figure = formatAmount(best.amount, mainToken.decimals)
   let run = 0
 
-  async function refresh(): Promise<void> {
-    const own = ++run
-    const target = current()
-    let href: string | null = null
-    let message = ''
-    if (input.value.trim() && !target) {
-      message = 'Enter an amount above first.'
-    } else if (input.value.trim() && target) {
-      try {
-        const { requestLink } = await import('../core/link.ts')
-        href = requestLink(input.value, target.symbol, target.amount)
-        const alone = target.wallets < 2 ? ' Few or no others have used this figure, so consider one from the list above.' : ''
-        message = href ? `Request for ${target.amount} ${target.symbol}. The link is not signed, so send it over a channel the payer trusts.${alone}` : 'That is not a valid AnomaPay pay address.'
-      } catch {
-        message = 'The link builder did not load. Reload the page and try again.'
-      }
+  async function build(address: string): Promise<{ href: string | null; message: string }> {
+    if (!address) return { href: null, message: '' }
+    try {
+      const { requestLink } = await import('../core/link.ts')
+      const href = requestLink(address, mainToken.symbol, figure)
+      return { href, message: href ? 'The link is not signed, so send it over a channel the payer trusts' : 'That is not a valid AnomaPay pay address' }
+    } catch {
+      return { href: null, message: 'The link builder did not load. Reload the page and try again' }
     }
-    if (own !== run) return
-    status.textContent = message
-    link.hidden = copy.hidden = !href
-    if (href) link.href = href
   }
 
-  input.addEventListener('input', () => void refresh())
-  copy.addEventListener('click', () => {
-    navigator.clipboard.writeText(link.href).then(
-      () => (status.textContent = 'Link copied.'),
-      () => (status.textContent = 'Copy failed. Open the link and copy it from the address bar.'),
-    )
+  input.addEventListener('input', async () => {
+    const own = ++run
+    const { href, message } = await build(input.value.trim())
+    // A slower answer for older text must not replace a newer one.
+    if (own !== run) return
+    byId('link-status').textContent = message
+    byId('link-actions').hidden = !href
+    if (href) link.href = href
   })
-  return () => void refresh()
+  copy.addEventListener('click', () => copyFrom(copy, link.href))
 }

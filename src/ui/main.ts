@@ -1,200 +1,128 @@
-import '@fontsource-variable/big-shoulders/wght.css'
-import '@fontsource-variable/hanken-grotesk/wght.css'
+import '@fontsource-variable/host-grotesk/wght.css'
+import '@fontsource-variable/jetbrains-mono/wght.css'
 import './style.css'
-import snapshotData from '../../data/flows.json'
-import tokenData from '../../data/tokens.json'
 import { formatAmount, parseAmount } from '../core/amount.ts'
 import { actionLink } from '../core/app.ts'
 import { ERC20_FORWARDER } from '../core/chain.ts'
-import { CROWD_MIN, crowdFor, groupByAmount, levelFor, loneFigures, nearestDeposit, popularAmounts, splitIntoPopular, type AmountCrowd } from '../core/crowd.ts'
-import { hoursForCompany, joinedSince } from '../core/timing.ts'
+import { CROWD_MIN, crowdFor, exposedPair, groupByAmount, levelFor, loneFigures, nearestDeposit, popularAmounts, type AmountCrowd } from '../core/crowd.ts'
 import { ownDeposit, transactionHash } from '../core/own.ts'
-import type { Direction, Flow, Snapshot, Token } from '../core/types.ts'
-import { setUpClock, STOP_LABELS, STOPS } from './clock.ts'
+import { hoursForCompany, joinedSince } from '../core/timing.ts'
+import type { Direction, Flow, Token } from '../core/types.ts'
+import { day, mainToken, moment, plural, snapshot, tokenOf, tokens, walletFlows, withSymbol } from './data.ts'
 import { byId, element } from './dom.ts'
-import { setUpSplitter, showBoard, showGiveaway } from './extras.ts'
-import { placeIcons } from './icons.ts'
-import { setUpLineup } from './lineup.ts'
-import { enter, revealSections, startSmoothScroll, walkLane } from './motion.ts'
-import { setUpPool } from './pool.ts'
+import { setUpFigures } from './figures.ts'
+import { drawHero, startHero } from './hero.ts'
+import { fillTape, setUpLedger } from './ledger.ts'
+import { goTo, refreshVerdict, startMotion } from './motion.ts'
 import { setUpRequest } from './request.ts'
-import { setUpStory } from './story.ts'
-import { drawStreet } from './street.ts'
-import { colourMap, decorate } from './umbrella.ts'
-import { closeTo, tooSoon, verdictFor } from './verdict.ts'
-
-const snapshot = snapshotData as Snapshot
-const walletFlows = snapshot.flows.filter((flow) => flow.kind === 'wallet')
-const activity = (token: Token): number => walletFlows.filter((flow) => flow.token === token.address).length
-const tokens = (tokenData as Token[]).filter((token) => activity(token) > 0).sort((a, b) => activity(b) - activity(a))
-
-const date = (seconds: number): string => new Date(seconds * 1000).toLocaleDateString('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
-const blockNumber = new Intl.NumberFormat('en-US').format(snapshot.lastBlock)
+import { drawSplit, setUpSplit } from './splitter.ts'
+import { drawTiming, setUpTiming, STOP_LABELS, STOPS, stopTime } from './timing-road.ts'
+import { closeTo, tooSoon, verdictFor, type Verdict } from './verdict.ts'
 
 const form = byId<HTMLFormElement>('check')
 const amountInput = byId<HTMLInputElement>('amount')
+const directionSelect = byId<HTMLSelectElement>('direction')
 const tokenSelect = byId<HTMLSelectElement>('token')
 const paidSelect = byId<HTMLSelectElement>('paid')
-const followFigure = setUpStory()
-// Until something is typed, the story follows the real pair shown in the hero.
-const EXAMPLE = '0.5'
-let requested: { amount: string; symbol: string; wallets: number } | null = null
-const refreshLink = setUpRequest(() => requested)
-const drawPool = setUpPool(byId<HTMLCanvasElement>('pool'), byId<HTMLButtonElement>('pause'))
-const drawSplitter = setUpSplitter()
-const drawLineup = setUpLineup((value) => pick(value))
-const drawClock = setUpClock(snapshot.flows, chooseStop)
+const act = byId<HTMLAnchorElement>('act')
 /** The deposit read from a pasted transaction hash. */
 let mine: Flow | null = null
 
-const selectedToken = (): Token => tokens.find((token) => token.address === tokenSelect.value)!
-const direction = (): Direction => new FormData(form).get('direction') as Direction
+const drawFigures = setUpFigures(pick, (token) => {
+  const best = popularAmounts(groupByAmount(snapshot.flows, token.address))[0]
+  pick(best ? formatAmount(best.amount, token.decimals) : amountInput.value, token.symbol)
+})
+const selectedToken = (): Token => tokens.find((token) => token.address === tokenSelect.value) ?? mainToken
+const direction = (): Direction => (directionSelect.value === 'deposit' ? 'deposit' : 'withdraw')
 
-function check(): void {
-  const token = selectedToken()
-  const units = parseAmount(amountInput.value, token.decimals)
-  const invalid = amountInput.value.trim() !== '' && units === null
-  byId('amount-error').textContent = !invalid
-    ? ''
-    : transactionHash(amountInput.value)
-      ? `No deposit with that hash up to ${date(snapshot.updatedAt)}. It may be newer, a swap or a withdrawal.`
-      : 'Enter a number above zero, such as 2.5'
-  amountInput.setAttribute('aria-invalid', String(invalid))
-
-  const groups = groupByAmount(snapshot.flows, token.address)
-  // Most shared first, so the colours match from one section to the next.
-  const colours = colourMap([...groups.values()].filter((group) => group.depositors > 0).sort((a, b) => b.depositors - a.depositors).map((group) => group.amount))
-  const subject = units ?? parseAmount(EXAMPLE, token.decimals)!
-  followFigure({ label: `${formatAmount(subject, token.decimals)} ${token.symbol}`, wallets: crowdFor(groups, subject).depositors })
-  const transfers = walletFlows.filter((flow) => flow.token === token.address)
-  const paidAt = paidTime()
-  const crowd = crowdFor(groups, units ?? 0n)
-  const others = units === null || paidAt === null || direction() === 'deposit' ? null : joinedSince(snapshot.flows, token.address, units, paidAt, mine?.wallet)
-  const near = units !== null && direction() === 'withdraw' && crowd.depositors === 0 ? nearestDeposit(groups, units) : null
-  const byAmount = levelFor(direction(), near?.depositors ?? crowd.depositors)
-  const soon = others === 0 && byAmount !== 'one'
-  drawPool(transfers, colours)
-  drawStreet({ flows: snapshot.flows, token, groups, colours, direction: direction(), figure: units, near, soon })
-  explainMode()
-  drawLineup({ token, groups, colours, direction: direction(), figure: units })
-  drawSplitter(token, groups, colours, units)
-  // Before anything is typed the timing road shows the most shared amount, or one whole token.
-  const usual = popularAmounts(groups)[0]?.amount ?? 10n ** BigInt(token.decimals)
-  drawClock({ flows: snapshot.flows, token, colours, subject: units ?? usual, end: snapshot.updatedAt, paidAt, own: mine?.wallet })
-  showGiveaway(snapshot.flows, token, groups)
-  // Until a figure is typed, the request offers the most shared one.
-  const wanted = units ?? popularAmounts(groups)[0]?.amount
-  requested = wanted === undefined ? null : { amount: formatAmount(wanted, token.decimals), symbol: token.symbol, wallets: crowdFor(groups, wanted).depositors }
-  byId('request-figure').textContent = requested ? `${requested.amount} ${requested.symbol}` : token.symbol
-  byId('request-note').textContent = units === null ? 'The most shared figure so far. Check another amount to change it' : 'The amount you checked at the top'
-  refreshLink()
-
-  const verdictCard = byId('verdict')
-  const headline = byId('headline')
-  const detail = byId('detail')
-  const splitLink = byId('split-link')
-  const act = byId<HTMLAnchorElement>('act')
-  byId('act-note').textContent = ''
-  act.hidden = true
-  if (units === null) {
-    const { lone, total } = loneFigures(groups)
-    delete verdictCard.dataset['level']
-    headline.textContent = total === 0 ? 'No deposits yet' : 'Type your amount'
-    detail.textContent = total === 0 ? `Nobody has deposited ${token.symbol} yet.` : `${lone} of the ${total} different ${token.symbol} amounts paid in so far were used by just one wallet each. Those are easy to link.`
-    byId('counts').textContent = ''
-    splitLink.hidden = true
-    return
-  }
-
-  const level = soon ? 'one' : byAmount
-  const label = `${formatAmount(units, token.decimals)} ${token.symbol}`
-  const verdict = soon
-    ? tooSoon(label, hoursForCompany(snapshot.flows, token.address, units, snapshot.updatedAt, CROWD_MIN))
-    : near
-      ? closeTo(label, `${formatAmount(near.amount, token.decimals)} ${token.symbol}`, near.depositors)
-      : verdictFor(direction(), level, crowd.depositors, label)
-  verdictCard.dataset['level'] = level
-  headline.textContent = verdict.headline
-  detail.textContent = verdict.detail
-  byId('counts').textContent = soon ? '' : publicRecord(crowd, others)
-  splitLink.hidden = soon || direction() !== 'withdraw' || crowd.depositors >= 2 || splitIntoPopular(groups, units).parts.length === 0
-  // One next step at a time: a figure that needs changing gets no shortcut to the withdraw screen.
-  act.hidden = !splitLink.hidden || (level === 'one' && direction() === 'withdraw')
-  act.href = actionLink(direction(), token.symbol)
-  act.textContent = direction() === 'withdraw' ? `Take ${token.symbol} out in AnomaPay` : `Put ${token.symbol} into AnomaPay`
-  enter(verdictCard)
-}
-
-/** What the public record adds to the verdict: company since your deposit when its time is known, otherwise the counts. */
-function publicRecord(crowd: AmountCrowd, others: number | null): string {
-  if (others !== null) return `Since then, ${others} other ${others === 1 ? 'wallet' : 'wallets'} paid in this much or more.`
-  return crowd.deposits + crowd.withdrawals === 0 ? '' : `Public record for this exact amount: ${crowd.deposits} in, ${crowd.withdrawals} out.`
-}
-
-/** AnomaPay's screen opens with the token chosen but takes no amount, so the figure goes to the clipboard. */
-function copyFigure(): void {
-  const figure = amountInput.value.trim().replace(',', '.')
-  const note = byId('act-note')
-  navigator.clipboard.writeText(figure).then(
-    () => (note.textContent = `${figure} copied. Paste it as the amount in AnomaPay.`),
-    () => (note.textContent = `Type ${figure} as the amount in AnomaPay.`),
-  )
-}
-
-/** A pasted transaction hash becomes the figure of that deposit. */
-function readOwnDeposit(): void {
-  const hash = transactionHash(amountInput.value)
-  const own = hash && ownDeposit(snapshot.flows, hash)
-  const token = own && tokens.find((candidate) => candidate.address === own.token)
-  if (!own || !token) return
-  mine = own
-  listPaidTimes()
-  paidSelect.value = 'mine'
-  form.querySelector<HTMLInputElement>('input[value="withdraw"]')!.checked = true
-  pick(formatAmount(BigInt(own.amount), token.decimals), token.symbol)
-}
-
-/** Says what the two choices change. */
-function explainMode(): void {
-  const leaving = direction() === 'withdraw'
-  byId('mode-note').textContent = leaving ? 'Checks if it points to one deposit. Nothing you type is sent' : 'Checks how many wallets you join. Nothing you type is sent'
-  byId('paid-field').hidden = !leaving
-}
-
-/** When the deposit was made, counted back from the moment the data was read. */
+/** When the deposit was made, or null when that is not known. */
 function paidTime(): number | null {
   if (paidSelect.value === 'mine') return mine?.time ?? null
-  return paidSelect.value === '' ? null : snapshot.updatedAt - STOPS[Number(paidSelect.value)]! * 3600
+  return paidSelect.value === '' ? null : stopTime(Number(paidSelect.value))
 }
 
 function listPaidTimes(): void {
   const chosen = paidSelect.value
   const stops = STOP_LABELS.map((label, index) => new Option(`${label} ago`, String(index))).reverse()
-  paidSelect.replaceChildren(new Option('Not sure', ''), ...(mine ? [new Option(date(mine.time), 'mine')] : []), ...stops)
+  paidSelect.replaceChildren(new Option('some time ago', ''), ...(mine ? [new Option(`on ${moment(mine.time)}`, 'mine')] : []), ...stops)
   paidSelect.value = chosen
-  if (paidSelect.selectedIndex === -1) paidSelect.value = ''
 }
 
-function chooseStop(stop: number): void {
-  form.querySelector<HTMLInputElement>('input[value="withdraw"]')!.checked = true
-  paidSelect.value = String(stop)
-  update()
+interface Answer extends Verdict {
+  /** Where the button leads: a tool on this page, or AnomaPay itself. */
+  next: { href: string; label: string; leaves: boolean } | null
+  /** The figure whose wallets are lit in the crowd. */
+  lit: bigint | null
 }
 
-function describeSource(): void {
-  const contract = element('a', 'forwarder contract')
-  contract.href = `https://bscscan.com/address/${ERC20_FORWARDER}#tokentxns`
-  contract.rel = 'noreferrer'
-  const since = walletFlows[0] ? ` from ${date(walletFlows[0].time)}` : ''
-  byId('basis').textContent = `Independent tool. Checks all ${walletFlows.length} public payments${since.replace('from', 'since')}, by amount and by time, then opens AnomaPay.`
-  byId('source').replaceChildren(
-    `${walletFlows.length} public transfers${since} to block ${blockNumber}, read on ${date(snapshot.updatedAt)}. Verify them on the `,
-    contract,
-    '.',
-  )
+function answer(token: Token, groups: Map<bigint, AmountCrowd>, units: bigint | null, paidAt: number | null, own: Flow | null): Answer {
+  if (units === null) {
+    const { lone, total } = loneFigures(groups)
+    return { headline: 'Type an amount', detail: `${lone} of the ${total} different ${token.symbol} amounts paid in so far came from one wallet each`, next: null, lit: null }
+  }
+  const leaving = direction() === 'withdraw'
+  const crowd = crowdFor(groups, units)
+  const near = leaving && crowd.depositors === 0 ? nearestDeposit(groups, units) : null
+  const level = levelFor(direction(), near?.depositors ?? crowd.depositors)
+  const joined = paidAt === null ? null : joinedSince(snapshot.flows, token.address, units, paidAt, own?.wallet)
+  const label = withSymbol(units, token)
+  const lit = near?.amount ?? units
+  if (joined === 0 && level !== 'one') {
+    const wait = hoursForCompany(snapshot.flows, token.address, units, snapshot.updatedAt, CROWD_MIN)
+    return { ...tooSoon(label, wait), next: { href: '#timing', label: 'See the timing', leaves: false }, lit }
+  }
+  const verdict = near ? closeTo(label, withSymbol(near.amount, token), near.depositors) : verdictFor(direction(), level, crowd.depositors, label)
+  const since = joined === null ? '' : `. Since you paid in, ${plural(joined, 'other wallet')} paid in this much or more`
+  const next =
+    leaving && level === 'one'
+      ? { href: '#tools', label: 'Find a safer amount', leaves: false }
+      : { href: actionLink(direction(), token.symbol), label: leaving ? `Take ${token.symbol} out in AnomaPay` : `Put ${token.symbol} into AnomaPay`, leaves: true }
+  return { headline: verdict.headline, detail: verdict.detail + since, next, lit }
 }
 
-tokenSelect.replaceChildren(...tokens.map((token) => new Option(token.symbol, token.address)))
+function showAnswer({ headline, detail, next }: Answer): void {
+  const title = byId('headline')
+  const changed = title.textContent !== '' && title.textContent !== headline
+  title.textContent = headline
+  byId('detail').textContent = detail
+  byId('act-note').textContent = ''
+  act.hidden = next === null
+  if (next) {
+    act.href = next.href
+    act.textContent = next.label
+    act.target = next.leaves ? '_blank' : ''
+  }
+  if (changed) refreshVerdict()
+}
+
+function inputProblem(invalid: boolean): string {
+  if (!invalid) return ''
+  return transactionHash(amountInput.value) ? `No deposit with that hash up to ${day(snapshot.updatedAt)}. It may be newer, a swap or a withdrawal` : 'Enter a number above zero, such as 2.5'
+}
+
+function check(): void {
+  const token = selectedToken()
+  const units = parseAmount(amountInput.value, token.decimals)
+  const invalid = amountInput.value.trim() !== '' && units === null
+  byId('amount-error').textContent = inputProblem(invalid)
+  byId('examples').hidden = invalid
+  amountInput.setAttribute('aria-invalid', String(invalid))
+  amountInput.style.setProperty('--length', String(Math.max(amountInput.value.length, 1)))
+  byId('paid-field').hidden = direction() === 'deposit'
+
+  // A deposit cannot fund a larger amount or another token.
+  if (mine && paidSelect.value === 'mine' && units !== null && (mine.token !== token.address || BigInt(mine.amount) < units)) paidSelect.value = ''
+  const own = paidSelect.value === 'mine' ? mine : null
+  const groups = groupByAmount(snapshot.flows, token.address)
+  const result = answer(token, groups, units, direction() === 'withdraw' ? paidTime() : null, own)
+  showAnswer(result)
+  drawHero(token, result.lit)
+  drawFigures(token, groups, units)
+  // Before anything is typed the road shows the most shared amount, or one whole token.
+  drawTiming(token, units ?? popularAmounts(groups)[0]?.amount ?? 10n ** BigInt(token.decimals), paidTime(), own)
+  drawSplit(token, groups)
+}
+
 function saveState(): void {
   const query = new URLSearchParams({ token: selectedToken().symbol, direction: direction() })
   if (amountInput.value.trim()) query.set('amount', amountInput.value.trim())
@@ -203,14 +131,15 @@ function saveState(): void {
   history.replaceState(null, '', `#${query}`)
 }
 
-/** A shared link opens on the same check. */
+/** A shared link opens on the same check. Without one the page opens on a real example. */
 function restoreState(): void {
+  listPaidTimes()
   const query = new URLSearchParams(location.hash.slice(1))
   const token = tokens.find((candidate) => candidate.symbol === query.get('token'))
-  if (token) tokenSelect.value = token.address
-  if (query.get('direction') === 'deposit') form.querySelector<HTMLInputElement>('input[value="deposit"]')!.checked = true
+  if (!token) return
+  tokenSelect.value = token.address
+  directionSelect.value = query.get('direction') === 'deposit' ? 'deposit' : 'withdraw'
   amountInput.value = query.get('amount') ?? ''
-  listPaidTimes()
   const paid = query.get('paid')
   if (paid && STOPS[Number(paid)] !== undefined) paidSelect.value = paid
 }
@@ -220,7 +149,7 @@ function update(): void {
   check()
 }
 
-/** Sets the amount from a button elsewhere on the page. */
+/** Sets the amount from elsewhere on the page. */
 function pick(value: string, symbol?: string): void {
   const token = tokens.find((candidate) => candidate.symbol === symbol)
   if (token) tokenSelect.value = token.address
@@ -228,21 +157,96 @@ function pick(value: string, symbol?: string): void {
   update()
 }
 
-form.addEventListener('submit', (event) => event.preventDefault())
-form.addEventListener('input', () => {
-  update()
-  readOwnDeposit()
-})
-byId('act').addEventListener('click', copyFigure)
-for (const button of document.querySelectorAll<HTMLButtonElement>('[data-try]')) {
-  button.addEventListener('click', () => pick(button.dataset['try']!, 'USDT'))
+/** A pasted transaction hash becomes the figure of that deposit. */
+function readOwnDeposit(): void {
+  const hash = transactionHash(amountInput.value)
+  const own = hash && ownDeposit(snapshot.flows, hash)
+  if (own) useDeposit(own)
 }
-decorate()
-placeIcons()
+
+function useDeposit(own: Flow): void {
+  const token = tokenOf(own)
+  if (!token) return
+  mine = own
+  listPaidTimes()
+  paidSelect.value = 'mine'
+  directionSelect.value = 'withdraw'
+  pick(formatAmount(BigInt(own.amount), token.decimals), token.symbol)
+}
+
+function checkFlow(flow: Flow): void {
+  const token = tokenOf(flow)!
+  pick(formatAmount(BigInt(flow.amount), token.decimals), token.symbol)
+  goTo('#top')
+}
+
+/** AnomaPay's screen opens with the token chosen but takes no amount, so the figure goes to the clipboard. */
+function copyFigure(): void {
+  if (act.target !== '_blank') return
+  const figure = amountInput.value.trim().replace(',', '.')
+  const say = (text: string) => () => (byId('act-note').textContent = text)
+  navigator.clipboard.writeText(figure).then(say(`${figure} copied`), say(`Type ${figure} there`))
+}
+
+/** Shows what a transaction hash fills in, on a real deposit. */
+function showHashExample(): void {
+  const example = exposedPair(snapshot.flows, mainToken.address)?.deposit ?? walletFlows.find((flow) => flow.direction === 'deposit' && flow.token === mainToken.address)!
+  const wallets = crowdFor(groupByAmount(snapshot.flows, example.token), BigInt(example.amount)).depositors
+  byId('hash').textContent = `${example.tx.slice(0, 14)}…${example.tx.slice(-8)}`
+  byId('hash-amount').textContent = withSymbol(BigInt(example.amount), mainToken)
+  byId('hash-time').textContent = moment(example.time)
+  byId('hash-wallets').textContent = plural(wallets, 'wallet')
+  byId('hash-use').addEventListener('click', () => {
+    useDeposit(example)
+    goTo('#top')
+  })
+}
+
+function describeSource(): void {
+  const contract = element('a', 'forwarder contract')
+  contract.href = `https://bscscan.com/address/${ERC20_FORWARDER}#tokentxns`
+  contract.rel = 'noreferrer'
+  const block = new Intl.NumberFormat('en-US').format(snapshot.lastBlock)
+  byId('basis').textContent = `${walletFlows.length} public transfers read since ${day(walletFlows[0]!.time)}`
+  byId('source').replaceChildren('Blendcheck reads every token transfer in and out of the AnomaPay ', contract, ` on BNB Chain, up to block ${block} on ${day(snapshot.updatedAt)}. Anyone watching the chain sees the same list`)
+}
+
+function listen(): void {
+  form.addEventListener('submit', (event) => event.preventDefault())
+  form.addEventListener('input', () => {
+    update()
+    readOwnDeposit()
+  })
+  act.addEventListener('click', copyFigure)
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-try]')) {
+    button.addEventListener('click', () => {
+      pick(button.dataset['try']!, mainToken.symbol)
+      if (button.closest('.cell')) goTo('#top')
+    })
+  }
+  for (const link of document.querySelectorAll('[data-focus]')) {
+    link.addEventListener('click', (event) => {
+      event.preventDefault()
+      event.stopPropagation()
+      goTo('#top', () => amountInput.focus({ preventScroll: true }))
+    })
+  }
+}
+
+tokenSelect.replaceChildren(...tokens.map((token) => new Option(token.symbol, token.address)))
 restoreState()
-showBoard(walletFlows, tokens)
-check()
+setUpLedger(checkFlow)
+setUpTiming((stop) => {
+  directionSelect.value = 'withdraw'
+  paidSelect.value = String(stop)
+  update()
+})
+setUpSplit(selectedToken)
+setUpRequest()
+fillTape()
+showHashExample()
 describeSource()
-startSmoothScroll()
-revealSections()
-walkLane()
+listen()
+check()
+startMotion()
+void startHero(check)

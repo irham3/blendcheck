@@ -20,7 +20,11 @@ const contentSecurityPolicy: Plugin = {
 export default defineConfig({
   base: './',
   // The policy allows fonts from this origin only, so none may be inlined as data: URLs.
-  build: { assetsInlineLimit: 0 },
+  build: {
+    assetsInlineLimit: 0,
+    // Three.js loads after the page works. In two files it stays under the bundler's size limit.
+    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'three-core', test: /three\.core/ }] } } },
+  },
   plugins: [contentSecurityPolicy],
   optimizeDeps: { exclude: ['@anomaorg/arm-bindings'] },
 })
