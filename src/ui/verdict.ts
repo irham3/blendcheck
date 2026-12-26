@@ -9,33 +9,34 @@ export interface Verdict {
 export function verdictFor(direction: Direction, level: Level, wallets: number, amount: string): Verdict {
   if (level === 'alone') {
     return {
-      headline: `Nobody has deposited ${amount}`,
-      detail: 'You would be the only one. Taking the same figure out later points back to your wallet.',
+      headline: 'This would stand out',
+      detail: `Nobody has paid in ${amount} yet, so you would be the only one. Taking the same amount out later points back to your wallet`,
     }
   }
   if (level === 'unmatched') {
     return {
-      headline: `No deposit of ${amount} exists`,
-      detail: 'The figure points to no wallet. It can still be traced if it is part of a deposit you split.',
+      headline: 'No match for this amount',
+      detail: `Nobody has paid in ${amount}, so it points to no wallet. It can still be traced if it is part of a larger amount you paid in`,
     }
   }
-  const headline = wallets === 1 ? `One wallet has deposited ${amount}` : `${wallets} wallets have deposited ${amount}`
   if (direction === 'deposit') {
-    const note = level === 'crowd' ? 'That is real cover.' : 'That is thin cover.'
-    return { headline, detail: `You would be one of ${wallets + 1}. ${note}` }
+    return level === 'crowd'
+      ? { headline: 'This blends in', detail: `You would be one of ${wallets + 1} wallets that paid in ${amount}` }
+      : { headline: 'This blends in a little', detail: `You would be one of only ${wallets + 1} wallets that paid in ${amount}. A more common amount hides you better` }
   }
   if (level === 'one') {
-    return { headline, detail: 'A withdrawal of this figure points at that wallet. If it is yours, take out a different amount.' }
+    return { headline: 'Easy to trace', detail: `Only one wallet has paid in ${amount}, so taking it out points to that wallet. If it is yours, take out a different amount` }
   }
-  const note = level === 'crowd' ? 'That is real cover.' : 'That is thin cover.'
-  return { headline, detail: `If yours is one of them, a watcher has to pick between ${wallets} wallets. ${note}` }
+  return level === 'crowd'
+    ? { headline: 'Harder to trace', detail: `${wallets} wallets have paid in ${amount}. If yours is one of them, a watcher has to pick between ${wallets}` }
+    : { headline: 'Still fairly easy to trace', detail: `Only ${wallets} wallets have paid in ${amount}, so a watcher has few to pick from. A more common amount hides you better` }
 }
 
 /** Nobody deposited this exact amount, but it sits just under one that was. */
 export function closeTo(amount: string, near: string, wallets: number): Verdict {
   return {
     headline: `Very close to ${near}`,
-    detail: `${wallets === 1 ? 'One wallet' : `${wallets} wallets`} paid in ${near}. An outsider allows for a fee, so ${amount} ${wallets === 1 ? 'points at that wallet' : `leaves ${wallets} wallets to pick from`}.`,
+    detail: `${wallets === 1 ? 'One wallet' : `${wallets} wallets`} paid in ${near}. An outsider allows for a fee, so ${amount} ${wallets === 1 ? 'points at that wallet' : `leaves ${wallets} wallets to pick from`}`,
   }
 }
 
@@ -49,6 +50,6 @@ export function duration(hours: number): string {
 export function tooSoon(amount: string, wait: number | null): Verdict {
   return {
     headline: 'Too soon to take it out',
-    detail: `No other wallet has paid in ${amount} or more since you did, so the time points to you. ${wait === null ? 'Few wallets move this much, so a smaller amount would find company sooner.' : `The last ${CROWD_MIN} such wallets arrived over ${duration(wait)}. Wait about that long.`}`,
+    detail: `No other wallet has paid in ${amount} or more since you did, so the time points to you. ${wait === null ? 'Few wallets move this much, so a smaller amount would find company sooner' : `The last ${CROWD_MIN} such wallets arrived over ${duration(wait)}. Wait about that long`}`,
   }
 }

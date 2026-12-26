@@ -1,8 +1,19 @@
 # Design references
 
-## Current direction (20 December 2026): a crossing seen from above
+## Current direction (26 December 2026): the crossing at night
 
-One umbrella per public transfer, coloured by amount. Self-hosted Big Shoulders and Hanken Grotesk, Phosphor bold icons, native controls. References: aerial photos of busy zebra crossings in rain, transit tickets, road signs and departure boards. Nothing was copied from a specific product. The mark is one of the umbrellas (`brand-src/`). This replaces the dot-field look below, which is kept as history.
+Chosen by the owner after a preview. Grey umbrellas on a dark crossing, and one accent: yellow marks the amount being checked and nothing else. The upper half is near black, the lower half white with thin frame lines.
+
+| Reference | What was borrowed |
+|---|---|
+| [T3 Code](https://t3.codes/) | Large tight headlines with a stepped second line, a statement that lights up word by word, a form written as a sentence |
+| [Better Stack](https://betterstack.com/) | Frame lines, hatched dividers, tabs cut into a panel's corner, feature cards that show the real interface |
+
+Their colours, typefaces and copy were not used. Type is Host Grotesk with JetBrains Mono for figures, both self-hosted. The crowd is Three.js, loaded after the check already works. The two still pictures (`src/ui/crossing-*.jpg`) are renders of that same scene. Movement is GSAP, Motion and Lenis, and all of it stops for reduced motion.
+
+## Earlier direction (20 December 2026): a crossing seen from above
+
+One umbrella per public transfer, coloured by amount. Self-hosted Big Shoulders and Hanken Grotesk, Phosphor bold icons, native controls. References: aerial photos of busy zebra crossings in rain, transit tickets, road signs and departure boards. Nothing was copied from a specific product. The mark is one of the umbrellas (`brand-src/`). This replaced the dot-field look below. Both are kept as history.
 
 ### What each object stands for
 
