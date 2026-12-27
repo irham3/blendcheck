@@ -1,4 +1,4 @@
-import { CALL_FORWARDER, ERC20_FORWARDER, LEGACY_FORWARDER, TRANSFER_TOPIC } from './chain.ts'
+import { CALL_FORWARDER, ERC20_FORWARDER, LEGACY_FORWARDER, PAID_IN_TOPIC, TAKEN_OUT_TOPIC, TRANSFER_TOPIC } from './chain.ts'
 import type { Flow, FlowKind } from './types.ts'
 
 export interface RawLog {
@@ -28,4 +28,33 @@ export function decodeFlow(log: RawLog, block: number, time: number, tokens: Rea
   const amount = BigInt(log.data).toString()
   if (amount === '0') return null
   return { tx: log.transactionHash, block, time, token, direction, amount, wallet, kind: kindOf(wallet) }
+}
+
+export interface EventLog extends RawLog {
+  blockNumber: string
+  blockTimestamp: string
+}
+
+/**
+ * Turns the forwarder's own event into a pool flow. It names the token, wallet and amount, so reading it takes one
+ * query for the forwarder alone. Null for anything else.
+ */
+export function decodeEvent(log: EventLog, tokens: ReadonlySet<string>): Flow | null {
+  const [topic, tokenTopic, walletTopic] = log.topics
+  if (log.address.toLowerCase() !== ERC20_FORWARDER || !tokenTopic || !walletTopic) return null
+  if (topic !== PAID_IN_TOPIC && topic !== TAKEN_OUT_TOPIC) return null
+  const token = addressFromTopic(tokenTopic)
+  const amount = BigInt(log.data).toString()
+  if (!tokens.has(token) || amount === '0') return null
+  const wallet = addressFromTopic(walletTopic)
+  return {
+    tx: log.transactionHash.toLowerCase(),
+    block: Number(log.blockNumber),
+    time: Number(log.blockTimestamp),
+    token,
+    direction: topic === PAID_IN_TOPIC ? 'deposit' : 'withdraw',
+    amount,
+    wallet,
+    kind: kindOf(wallet),
+  }
 }

@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 1 * * *'
+    - cron: '17 */3 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,8 +33,8 @@ jobs:
           path: data/flows.json
           key: flows-${{ hashFiles('data/*.json', 'src/core/decode.ts') }}-${{ github.run_id }}
           restore-keys: flows-${{ hashFiles('data/*.json', 'src/core/decode.ts') }}-
-      # The public data portal is sometimes overloaded. The site then ships with the last data it read,
-      # which it shows with its date.
+      # Public nodes sometimes refuse a read. The file then keeps the last block that was read, and the
+      # page reads the rest itself when someone opens it.
       - run: npm run data:update
         continue-on-error: true
         timeout-minutes: 6
