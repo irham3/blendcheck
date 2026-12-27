@@ -25,5 +25,5 @@ It counts the wallets that paid in exactly your amount and the other wallets tha
 - A copied amount stays on the clipboard until something else replaces it.
 - The first page keeps the amount in the URL fragment. A shared link reveals the figure to whoever gets it, and it stays in browser history.
 - Cloudflare serves the files and can log visits like any web host.
-- A wrong or tampered node or data file would give wrong counts. The page checks the shape of what it reads, not its truth; `npm run data:verify` compares every stored row with receipts from another node.
+- A wrong or tampered node or data file would give wrong counts, for example by leaving payments out. The next published record, at most a few hours later, replaces what this browser stored. The page checks the shape of what it reads, not its truth; `npm run data:verify` compares every stored row with receipts from another node.
 - A request link is not signed. Send it over a channel the payer trusts.

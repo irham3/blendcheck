@@ -1,7 +1,7 @@
 import { calendarFile } from '../core/calendar.ts'
 import { formatAmount } from '../core/amount.ts'
 import { crowdFor, groupByAmount, popularAmounts } from '../core/crowd.ts'
-import { COMPANY, companyFor, deposits, pieceState, readDeposit, schedule, type Company, type Piece, type PieceState } from '../core/plan.ts'
+import { COMPANY, companyFor, deposits, pieceState, readDeposit, schedule, takeOut, type Company, type Piece, type PieceState } from '../core/plan.ts'
 import type { Flow } from '../core/types.ts'
 import { plural, snapshot, tokenOf, withSymbol } from '../ui/data.ts'
 import { build, button, element, icon, link } from '../ui/dom.ts'
@@ -79,13 +79,10 @@ export function planScreen(deposit: Flow, actions: PlanActions): HTMLElement {
     const wallets = crowdFor(groups, units).depositors
     const figure = formatAmount(units, token.decimals)
     const company = companyFor(snapshot.flows, deposit, units, now)
-    const mark = (takenAt?: number): void => {
-      const { amount, date } = piece
-      change(pieces.map((other, at) => (at === index ? { amount, date, ...(takenAt && { takenAt }) } : other)))
-    }
+    const undo = (): void => change(pieces.map(({ amount, date, takenAt }, at) => (at === index || !takenAt ? { amount, date } : { amount, date, takenAt })))
     const remove = button('Remove', 'plain', () => change(pieces.filter((_, at) => at !== index)))
     remove.setAttribute('aria-label', `Remove ${figure} ${token.symbol}`)
-    const taken = button('I took this out', state === 'ready' ? 'light' : 'plain', () => mark(now))
+    const taken = button('I took this out', state === 'ready' ? 'light' : 'plain', () => change(takeOut(pieces, index, now)))
     taken.dataset['key'] = `taken-${index}`
     return build(
       'li',
@@ -98,7 +95,7 @@ export function planScreen(deposit: Flow, actions: PlanActions): HTMLElement {
         state !== 'taken' && state !== 'later' && anomaPayLink('withdraw', token, figure, state === 'ready' ? 'you' : 'ghost', state !== 'ready'),
         state !== 'taken' && state !== 'later' && taken,
       ),
-      state === 'taken' ? button('Undo', 'plain', () => mark()) : remove,
+      state === 'taken' ? button('Undo', 'plain', undo) : remove,
     )
   }
 

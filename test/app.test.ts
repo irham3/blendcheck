@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { calendarFile } from '../src/core/calendar.ts'
 import { ERC20_FORWARDER, PAID_IN_TOPIC } from '../src/core/chain.ts'
 import { isSnapshot, readNewer } from '../src/core/live.ts'
-import { pieceState, readDeposit, schedule } from '../src/core/plan.ts'
+import { pieceState, readDeposit, schedule, takeOut } from '../src/core/plan.ts'
 import { movedTo, readScreen } from '../src/core/routes.ts'
 import type { Flow, Snapshot } from '../src/core/types.ts'
 
@@ -52,6 +52,16 @@ describe('plan', () => {
     expect(pieceState(pieces, 0, { joined: 1, expected: null }, NOW + 2 * DAY)).toBe('waiting')
     expect(pieceState(pieces, 1, enough, NOW + 9 * DAY)).toBe('later')
     expect(pieceState([{ ...pieces[0]!, takenAt: NOW }, pieces[1]!], 1, enough, NOW)).toBe('scheduled')
+  })
+})
+
+describe('a late withdrawal', () => {
+  it('pushes the next ones back, so two never leave on the same day', () => {
+    const pieces = [{ amount: '10', date: NOW }, { amount: '10', date: NOW + 2 * DAY }, { amount: '10', date: NOW + 5 * DAY }]
+    const late = takeOut(pieces, 0, NOW + 4 * DAY)
+    expect(late.slice(1).map((piece) => (piece.date - NOW) / DAY)).toEqual([6, 9])
+    expect(pieceState(late, 1, { joined: 9, expected: NOW }, NOW + 4 * DAY)).toBe('scheduled')
+    expect(takeOut(pieces, 0, NOW).slice(1)).toEqual(pieces.slice(1))
   })
 })
 

@@ -97,5 +97,6 @@ function isFlow(value: unknown): value is Flow {
 /** Checks a record that came from the network or from this browser's storage. */
 export function isSnapshot(value: unknown): value is Snapshot {
   const snapshot = value as Partial<Snapshot> | null
-  return !!snapshot && Number.isInteger(snapshot.updatedAt) && Number.isInteger(snapshot.lastBlock) && Array.isArray(snapshot.flows) && snapshot.flows.length > 0 && snapshot.flows.every(isFlow)
+  // A record from the future would stop every later read, because nothing is newer.
+  return !!snapshot && Number.isInteger(snapshot.updatedAt) && snapshot.updatedAt! < Date.now() / 1000 + 3600 && Number.isInteger(snapshot.lastBlock) && Array.isArray(snapshot.flows) && snapshot.flows.length > 0 && snapshot.flows.every(isFlow)
 }

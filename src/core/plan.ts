@@ -104,6 +104,16 @@ export function schedule(flows: readonly Flow[], deposit: Flow, amounts: readonl
   })
 }
 
+/** Marks a piece as taken out. When that happens later than planned, the ones after it move on, so the gap stays. */
+export function takeOut(pieces: readonly Piece[], index: number, now: number): Piece[] {
+  const next = pieces.find((piece, at) => at > index && !piece.takenAt)
+  const delay = next ? Math.max(0, now + SHORTEST_GAP * DAY - next.date) : 0
+  return pieces.map((piece, at) => {
+    if (at === index) return { ...piece, takenAt: now }
+    return at > index && !piece.takenAt ? { ...piece, date: piece.date + delay } : piece
+  })
+}
+
 const startOfDay = (seconds: number): number => new Date(seconds * 1000).setHours(0, 0, 0, 0)
 
 /** What a piece can do now. Only the first one still inside is up; the rest keep their distance from it. */
