@@ -51,21 +51,35 @@ export const walletById = (id: string): WalletOption | undefined => options.get(
 
 export const isAddress = (text: unknown): text is string => typeof text === 'string' && /^0x[0-9a-f]{40}$/i.test(text)
 
+/** A wallet window can be closed without an answer. After this long the page stops waiting for one. */
+const ANSWER_LIMIT = 90_000
+const QUIET_LIMIT = 8000
+
+function ask({ provider }: WalletOption, method: string, limit: number, params?: unknown[]): Promise<unknown> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`${method}: no answer`)), limit)
+    provider
+      .request(params ? { method, params } : { method })
+      .then(resolve, reject)
+      .finally(() => clearTimeout(timer))
+  })
+}
+
 const firstAddress = (accounts: unknown): string | null => {
   const first: unknown = Array.isArray(accounts) ? accounts[0] : null
   return isAddress(first) ? first.toLowerCase() : null
 }
 
-export const connect = async ({ provider }: WalletOption): Promise<string | null> => firstAddress(await provider.request({ method: 'eth_requestAccounts' }))
+export const connect = async (option: WalletOption): Promise<string | null> => firstAddress(await ask(option, 'eth_requestAccounts', ANSWER_LIMIT))
 
 /** The address the wallet already shares with this page, without opening the wallet. */
-export const sharedAddress = async ({ provider }: WalletOption): Promise<string | null> => firstAddress(await provider.request({ method: 'eth_accounts' }))
+export const sharedAddress = async (option: WalletOption): Promise<string | null> => firstAddress(await ask(option, 'eth_accounts', QUIET_LIMIT))
 
 /** The wallet asks its own node, so no other service sees the address. */
-export async function describeAccount({ provider }: WalletOption, address: string): Promise<Account> {
-  const chain = Number(await provider.request({ method: 'eth_chainId' }))
+export async function describeAccount(option: WalletOption, address: string): Promise<Account> {
+  const chain = Number(await ask(option, 'eth_chainId', QUIET_LIMIT))
   if (chain !== BNB_CHAIN) return { address, network: 'Another network', balance: null }
-  const wei = await provider.request({ method: 'eth_getBalance', params: [address, 'latest'] }).catch(() => null)
+  const wei = await ask(option, 'eth_getBalance', QUIET_LIMIT, [address, 'latest']).catch(() => null)
   const balance = typeof wei === 'string' && /^0x[0-9a-f]+$/i.test(wei) ? `${(Number(BigInt(wei)) / 1e18).toFixed(4)} BNB` : null
   return { address, network: 'BNB Chain', balance }
 }

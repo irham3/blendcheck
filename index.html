@@ -31,9 +31,9 @@
           ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg>Blendcheck</a
         >
         <nav aria-label="Sections">
-          <a href="#what">What it does</a><a href="#ledger">Public record</a><a href="#limits">Limits</a><a href="./how-it-works">How it works</a>
+          <a href="./app#pay-in">Pay in</a><a href="./how-it-works">How it works</a>
         </nav>
-        <a class="btn you" href="./app">Open the app</a>
+        <a class="btn light" href="./app">Open the app</a>
       </div>
     </header>
     <main>
@@ -45,9 +45,10 @@
           <div class="pitch">
             <h1 class="lines"><span>Can your amount</span> <span>be traced?</span></h1>
             <p>
-              AnomaPay keeps your payments private, but the amounts you pay in and take out are public. If nobody else used the same amount, it points to you. Try one
-              here, then plan it with your own payments in the app
+              AnomaPay hides who paid whom, but the amounts going in and out are public. Blendcheck reads your deposits and tells you how much to take out, and when, so they
+              are harder to trace to you
             </p>
+            <p class="begin"><a class="btn you" href="./app">Check my deposits</a><span>Bring a wallet or its address. Free, nothing to sign</span></p>
           </div>
           <div class="console" id="console">
             <form id="check" novalidate>
@@ -77,7 +78,7 @@
               <p class="try">
                 <span id="amount-error" role="alert"></span
                 ><span id="examples"
-                  >This is an example. Try <button type="button" data-try="1">1</button><button type="button" data-try="3">3</button
+                  >Or test an amount here. Try <button type="button" data-try="1">1</button><button type="button" data-try="3">3</button
                   ><button type="button" data-try="7.42">7.42</button> </span
                 ><span class="safe">Nothing you type leaves this page</span>
               </p>
@@ -87,7 +88,7 @@
                 <h2 id="headline"></h2>
                 <p id="detail"></p>
               </div>
-              <p class="act"><a class="btn you" id="act" href="./app"></a></p>
+              <p class="act"><a class="btn light" id="act" href="./app#pay-in">Pay this in</a></p>
             </div>
           </div>
         </div>
@@ -100,55 +101,12 @@
         </div>
       </div>
 
-      <section class="what" id="what" aria-labelledby="wh">
-        <h2 id="wh">AnomaPay moves your money. Blendcheck tells you which amount, and when</h2>
-        <div class="jobs">
-          <article class="job">
-            <h3>
-              <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg>First, plan it in Blendcheck
-            </h3>
-            <p>Bring your wallet address. It finds your payments in, counts the wallets that share each amount, and tells you how much to take out and on which day</p>
-            <ul id="compare"></ul>
-            <dl>
-              <div>
-                <dt>Your money</dt>
-                <dd>Never touched</dd>
-              </div>
-              <div>
-                <dt>Your wallet</dt>
-                <dd>Read only, never asked to sign</dd>
-              </div>
-            </dl>
-          </article>
-          <article class="job pay">
-            <h3><img src="./brand/partners/anomapay-icon.svg" alt="" width="30" height="30" />Then, move it in AnomaPay</h3>
-            <p>It takes your tokens into a shared private pool and pays them out again when you ask</p>
-            <ol>
-              <li><b>1 USDT</b><span>paid in</span><i>Public</i></li>
-              <li class="pool"><b>Private pool</b><span>nothing is shown</span><i>Hidden</i></li>
-              <li><b>1 USDT</b><span>taken out</span><i>Public</i></li>
-            </ol>
-            <dl>
-              <div>
-                <dt>Your money</dt>
-                <dd>Goes in and out here</dd>
-              </div>
-              <div>
-                <dt>Your wallet</dt>
-                <dd>Needed to pay in</dd>
-              </div>
-            </dl>
-          </article>
-        </div>
-        <p class="more">New to private payments? <a href="./how-it-works">Read how it works, step by step</a></p>
-      </section>
-
       <section class="follow" id="follow" aria-labelledby="wt">
         <div class="wrap">
           <div class="fhead">
             <div>
               <h2 id="wt">How an amount gets traced</h2>
-              <p>Blendcheck does this matching for you, before you move any money</p>
+              <p>Anyone can match the amounts at both ends</p>
             </div>
             <fieldset class="seg">
               <legend class="sr">Amount to follow</legend>
@@ -170,6 +128,15 @@
             <li id="last-step"></li>
           </ol>
         </div>
+      </section>
+
+      <section class="what" id="what" aria-labelledby="wh">
+        <div>
+          <h2 id="wh">You leave with amounts and dates</h2>
+          <p>Blendcheck splits a deposit into amounts many wallets share. You take each one out in AnomaPay, on its own day</p>
+          <p>Your money never passes through Blendcheck</p>
+        </div>
+        <div class="sample" id="sample"></div>
       </section>
 
       <div class="day">
@@ -220,7 +187,7 @@
                     <p class="fig" id="reading-figure"></p>
                     <div class="pair" id="reading-pair"></div>
                     <p id="reading-text"></p>
-                    <a class="btn you" href="./app">Look up my own payments</a>
+                    <a class="btn light" href="./app">Check my deposits</a>
                   </aside>
                 </div>
               </div>
@@ -230,9 +197,7 @@
         <div class="hatch"></div>
         <section class="frame limits" id="limits" aria-labelledby="mt">
           <div>
-            <h2 id="mt">What it cannot tell you</h2>
-            <p id="source"></p>
-            <p id="read-at" role="status"></p>
+            <h2 id="mt">It lowers the odds. It can't promise</h2>
             <p class="built">
               <span>Built on <img src="./brand/partners/bnb-chain-logo-black.svg" alt="BNB Chain" width="136" height="24" /></span
               ><span>Uses <img src="./brand/partners/anomapay-icon.svg" alt="" width="26" height="26" /> AnomaPay</span>
@@ -240,27 +205,16 @@
           </div>
           <div class="faq">
             <details open>
-              <summary>A matching amount is a hint, not proof</summary>
-              <p>Money can move privately inside the pool before it comes out</p>
+              <summary>What can still link me?</summary>
+              <p>Using one wallet on both sides, or taking out sums that add up to your deposit</p>
             </details>
             <details>
-              <summary>The hour you pick can point to you too</summary>
-              <p id="rushed"></p>
+              <summary>Who sees my address?</summary>
+              <p>Nobody. The public list is downloaded, and you are looked up inside your browser</p>
             </details>
             <details>
-              <summary>Sums are not checked</summary>
-              <p>Several smaller amounts that add up to what you paid in can still link you. So can a wallet you use on both sides</p>
-            </details>
-            <details>
-              <summary>Some transfers are left out</summary>
-              <p>Swap legs, the move from the older forwarder, and history before that move</p>
-            </details>
-            <details>
-              <summary>Your address stays in your browser</summary>
-              <p>
-                The page downloads the whole public list, from a copy on GitHub and from public BNB Chain nodes, and looks you up inside your browser. Your address,
-                amount and plan are not part of any request
-              </p>
+              <summary>Is it made by AnomaPay?</summary>
+              <p>No, it is an independent tool. <a href="./how-it-works">Read how it works</a></p>
             </details>
           </div>
         </section>
@@ -268,8 +222,8 @@
         <div class="frame">
           <div class="pad">
             <section class="end" aria-labelledby="et">
-              <h2 id="et" class="lines"><span>Blend in before</span> <span>you move it</span></h2>
-              <a class="btn you" href="./app">Open the app</a>
+              <h2 id="et" class="lines"><span>Check before</span> <span>you take it out</span></h2>
+              <a class="btn you" href="./app">Check my deposits</a>
             </section>
           </div>
           <footer>
@@ -277,7 +231,7 @@
               ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg>Blendcheck</a
             >
             <a href="./how-it-works">How it works</a>
-            <p>An independent tool, not made by AnomaPay. The BNB Chain and AnomaPay logos belong to their owners, who do not endorse it</p>
+            <p>The BNB Chain and AnomaPay logos belong to their owners, who do not endorse Blendcheck</p>
           </footer>
         </div>
       </div>

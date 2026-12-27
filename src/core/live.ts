@@ -98,5 +98,14 @@ function isFlow(value: unknown): value is Flow {
 export function isSnapshot(value: unknown): value is Snapshot {
   const snapshot = value as Partial<Snapshot> | null
   // A record from the future would stop every later read, because nothing is newer.
-  return !!snapshot && Number.isInteger(snapshot.updatedAt) && snapshot.updatedAt! < Date.now() / 1000 + 3600 && Number.isInteger(snapshot.lastBlock) && Array.isArray(snapshot.flows) && snapshot.flows.length > 0 && snapshot.flows.every(isFlow)
+  return !!snapshot && Number.isInteger(snapshot.updatedAt) && snapshot.updatedAt! < Date.now() / 1000 + 3600 && Number.isSafeInteger(snapshot.lastBlock) && Array.isArray(snapshot.flows) && snapshot.flows.length > 0 && snapshot.flows.every((flow) => isFlow(flow) && flow.block <= snapshot.lastBlock!)
+}
+
+/** BNB Chain makes at most this many blocks a second, with room to spare. */
+const FASTEST_BLOCKS = 5
+
+/** Whether `next` can be `known` read further: later, no shorter, and not ahead of what the chain can have produced. */
+export function continues(known: Snapshot, next: Snapshot): boolean {
+  const blocks = next.lastBlock - known.lastBlock
+  return blocks > 0 && next.flows.length >= known.flows.length && blocks <= (next.updatedAt - known.updatedAt) * FASTEST_BLOCKS
 }

@@ -8,7 +8,7 @@ import { decodeFlow } from '../src/core/decode.ts'
 import { APP_REQUEST_URL, requestLink } from '../src/core/link.ts'
 import { actionLink } from '../src/core/app.ts'
 import { ownDeposit, transactionHash } from '../src/core/own.ts'
-import { hoursForCompany, joinedSince, rushedWithdrawals } from '../src/core/timing.ts'
+import { hoursForCompany, joinedSince } from '../src/core/timing.ts'
 import type { Flow } from '../src/core/types.ts'
 
 const TOKEN = '0x55d398326f99059ff775485246999027b3197955'
@@ -142,10 +142,9 @@ describe('timing', () => {
     expect(joinedSince(flows, TOKEN, 5n, 12 * HOUR)).toBe(0)
   })
 
-  it('finds how far back company reaches, and the withdrawals time alone gives away', () => {
+  it('finds how far back company reaches', () => {
     expect(hoursForCompany(flows, TOKEN, 5n, 14 * HOUR, 2)).toBe(4)
     expect(hoursForCompany(flows, TOKEN, 5n, 14 * HOUR, 3)).toBeNull()
-    expect(rushedWithdrawals(flows)).toEqual({ rushed: 2, single: 1 })
   })
 })
 

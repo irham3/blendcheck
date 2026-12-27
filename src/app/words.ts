@@ -2,7 +2,7 @@ import { CROWD_MIN } from '../core/crowd.ts'
 import { COMPANY, type Company, type DepositReading } from '../core/plan.ts'
 import type { Token } from '../core/types.ts'
 import { moment, plural, withSymbol } from '../ui/data.ts'
-import { build, icon } from '../ui/dom.ts'
+import { build, element, icon } from '../ui/dom.ts'
 
 const calendarDay = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
 
@@ -54,3 +54,6 @@ export function advise({ deposit, advice, sharedBy: wallets, company }: DepositR
 }
 
 export const paidOn = (seconds: number): string => `Paid in on ${moment(seconds)} UTC`
+
+/** Where the visitor is on the way from an address to a plan. */
+export const stepOf = (step: 1 | 2 | 3, title: string): HTMLElement => element('p', `Step ${step} of 3: ${title}`, 'step')

@@ -2,19 +2,18 @@ import '@fontsource-variable/host-grotesk/wght.css'
 import '@fontsource-variable/jetbrains-mono/wght.css'
 import './style.css'
 import { formatAmount, parseAmount } from '../core/amount.ts'
-import { ERC20_FORWARDER } from '../core/chain.ts'
 import { CROWD_MIN, crowdFor, exposedPair, groupByAmount, levelFor, loneFigures, nearestDeposit, type AmountCrowd } from '../core/crowd.ts'
 import { movedTo } from '../core/routes.ts'
-import { hoursForCompany, joinedSince, rushedWithdrawals } from '../core/timing.ts'
+import { hoursForCompany, joinedSince } from '../core/timing.ts'
 import type { Direction, Token } from '../core/types.ts'
-import { showComparison } from './compare.ts'
-import { day, mainToken, plural, snapshot, tokens, walletFlows, withSymbol } from './data.ts'
-import { byId, element } from './dom.ts'
+import { mainToken, moment, plural, snapshot, tokens, walletFlows, withSymbol } from './data.ts'
+import { byId } from './dom.ts'
 import { drawHero, startHero } from './hero.ts'
 import { fillTape, setUpLedger, updateLedger } from './ledger.ts'
-import { goTo, refreshVerdict, startMotion } from './motion.ts'
-import { describeRecord, followRecord, type RecordState } from './record.ts'
+import { refreshVerdict, startMotion } from './motion.ts'
+import { followRecord, type RecordState } from './record.ts'
 import { resize } from './transitions.ts'
+import { showSample } from './sample.ts'
 import { closeTo, tooSoon, verdictFor, type Verdict } from './verdict.ts'
 
 /** Hours before the record was read, for each "when you paid in" choice. Shared links store the position. */
@@ -86,8 +85,9 @@ function check(): void {
   const result = answer(token, groupByAmount(snapshot.flows, token.address), units, paying ? null : paidTime())
   showAnswer(result)
   drawHero(token, result.lit)
-  act.textContent = paying ? 'Choose an amount in the app' : 'Find my payments in the app'
-  act.href = paying ? `./app${checkQuery()}` : './app'
+  // Taking out starts with the visitor's own deposits, which is the main button above.
+  act.hidden = !paying
+  act.href = `./app${checkQuery()}`
 }
 
 /** A shared link opens on the same check. Without one the page opens on a real example. */
@@ -121,15 +121,7 @@ function listTokens(): void {
 }
 
 function describeSource(state: RecordState): void {
-  const contract = element('a', 'forwarder contract')
-  contract.href = `https://bscscan.com/address/${ERC20_FORWARDER}#tokentxns`
-  contract.rel = 'noreferrer'
-  const block = new Intl.NumberFormat('en-US').format(snapshot.lastBlock)
-  byId('basis').textContent = `${walletFlows.length} public transfers read since ${day(walletFlows[0]!.time)}`
-  byId('source').replaceChildren('Blendcheck reads every token transfer in and out of the AnomaPay ', contract, ` on BNB Chain, now up to block ${block}. Anyone watching the chain sees the same list`)
-  byId('read-at').textContent = describeRecord(state)
-  const { rushed, single } = rushedWithdrawals(snapshot.flows)
-  byId('rushed').textContent = `${rushed} amounts were taken out within an hour of a payment in that was large enough to cover them. For ${single} of those, only one wallet had paid in that much in that hour`
+  byId('basis').textContent = state === 'behind' ? `Newer transfers could not be read. Up to ${moment(snapshot.updatedAt)} UTC` : `${walletFlows.length} transfers, read up to ${moment(snapshot.updatedAt)} UTC`
 }
 
 function listen(): void {
@@ -137,12 +129,6 @@ function listen(): void {
   form.addEventListener('input', update)
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-try]')) button.addEventListener('click', () => pick(button.dataset['try']!))
 }
-
-const compare = (): void =>
-  showComparison((amount) => {
-    pick(amount)
-    goTo('#top')
-  })
 
 /** The page opens on a real amount that one wallet paid in and somebody later took out. */
 function openOnExposed(): void {
@@ -162,7 +148,7 @@ function start(): void {
   restoreState()
   setUpLedger()
   fillTape()
-  compare()
+  showSample()
   listen()
   check()
   describeSource('reading')
@@ -177,7 +163,7 @@ function start(): void {
     listTokens()
     updateLedger()
     fillTape()
-    compare()
+    showSample()
     resize(byId('console'), check)
   })
 }

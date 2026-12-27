@@ -7,13 +7,22 @@ import { plural, snapshot, tokenOf, withSymbol } from '../ui/data.ts'
 import { build, button, element, icon, link } from '../ui/dom.ts'
 import { anomaPayLink } from './anomapay.ts'
 import { savedPlan, savePlan } from './store.ts'
-import { advise, crowdOf, dayName, paidOn, sharedBy, waitFor } from './words.ts'
+import { advise, crowdOf, dayName, paidOn, sharedBy, stepOf, waitFor } from './words.ts'
 
 const MOST_PIECES = 6
 const DAY = 86_400
 
 /** Edits are kept here until the plan is saved, so a redraw with newer data does not lose them. */
 let draft: { tx: string; pieces: Piece[] } | null = null
+/** The dice for each deposit's dates, so a suggestion drawn again with newer data keeps its days. */
+const dice = new Map<string, number[]>()
+
+function diceFor(tx: string): () => number {
+  const rolls = dice.get(tx) ?? Array.from({ length: MOST_PIECES }, Math.random)
+  dice.set(tx, rolls)
+  let next = 0
+  return () => rolls[next++ % rolls.length]!
+}
 
 export interface PlanActions {
   now: number
@@ -25,8 +34,7 @@ export interface PlanActions {
 function piecesFor(deposit: Flow, now: number): Piece[] {
   if (draft?.tx === deposit.tx) return draft.pieces
   const suggested = readDeposit(snapshot.flows, deposit, now).split.parts.map((part) => part.amount)
-  draft = { tx: deposit.tx, pieces: savedPlan(deposit.tx) ?? schedule(snapshot.flows, deposit, suggested, now) }
-  return draft.pieces
+  return savedPlan(deposit.tx) ?? schedule(snapshot.flows, deposit, suggested, now, diceFor(deposit.tx))
 }
 
 /** Drops unsaved edits, for example when another wallet is looked up. */
@@ -127,7 +135,8 @@ export function planScreen(deposit: Flow, actions: PlanActions): HTMLElement {
     build(
       'div',
       'heading',
-      link('All payments in', './app#payments', 'back'),
+      link('All deposits', './app#payments', 'back'),
+      stepOf(3, 'Save the plan and follow it'),
       build('h1', '', `Your plan for ${withSymbol(total, token)}`),
       element('p', `${paidOn(deposit.time)}. ${answer}. ${reason}`, 'lead'),
     ),
@@ -184,12 +193,12 @@ function keepPanel(deposit: Flow, pieces: Piece[], { now, example, redraw, leave
       '',
       element('li', 'Send it to a wallet that has never paid in. The same wallet on both sides links the two, whatever the amount'),
       element('li', 'Keep the days apart. If they all leave on one day, anyone can add them up to what you paid in'),
-      others !== null && element('li', `You also paid in ${others}. Start with that one two days or more after the last amount here`),
+      others !== null && element('li', `You also paid in ${others}. Take only one amount out at a time, from any deposit, and leave two days or more before the next`),
       element('li', 'All this makes a match less likely. Nothing makes it impossible'),
     ),
   )
   if (example) {
-    return build('section', 'panel keep', element('h2', 'This is an example'), element('p', 'It uses the public payments of a wallet that is not yours. Look up your own to save a plan and get its dates for your calendar'), button('Find my payments', primary ? 'you' : 'light', leave), rules)
+    return build('section', 'panel keep', element('h2', 'This is an example'), element('p', 'It uses the public deposits of a wallet that is not yours. Look up your own to save a plan and get its dates for your calendar'), button('Check my deposits', primary ? 'you' : 'light', leave), rules)
   }
   if (!saved) {
     const save = button('Save this plan', primary ? 'you' : 'light', () => {
@@ -197,14 +206,25 @@ function keepPanel(deposit: Flow, pieces: Piece[], { now, example, redraw, leave
       else problem.textContent = 'This browser does not let the page store anything. Leave private browsing, or note the dates yourself'
     })
     save.dataset['key'] = 'keep'
-    return build('section', 'panel keep', element('h2', 'Keep this plan'), element('p', 'It is stored in this browser only. Come back any time: the page reads new payments and tells you when an amount is ready'), save, problem, rules)
+    return build('section', 'panel keep', element('h2', 'Keep this plan'), element('p', 'It is stored in this browser only. Come back any time: the page reads new deposits and tells you when an amount is ready'), save, problem, rules)
   }
-  const dates = pieces.filter((piece) => !piece.takenAt).map((piece) => (dayName(piece.date) === 'today' || piece.date < now ? reminderFor(piece, companyFor(snapshot.flows, deposit, BigInt(piece.amount), now), now) : piece.date))
+  const dates = pieces.flatMap((piece, index) => {
+    const company = companyFor(snapshot.flows, deposit, BigInt(piece.amount), now)
+    const state = pieceState(pieces, index, company, now)
+    if (state === 'taken' || state === 'ready') return []
+    return dayName(piece.date) === 'today' || piece.date < now ? reminderFor(piece, company, now) : piece.date
+  })
   const days = [...new Set(dates.map(dayName))]
   const pending = days.length > 0
   const calendar = button('Download the calendar file', primary ? 'you' : 'light', () => downloadCalendar(dates, now))
   calendar.dataset['key'] = 'keep'
+  let sure = false
   const remove = button('Delete this plan', 'plain', () => {
+    if (!sure) {
+      sure = true
+      remove.textContent = 'Press again to delete it. This cannot be undone'
+      return
+    }
     savePlan(deposit.tx, null)
     forgetDraft()
     redraw()
@@ -213,7 +233,7 @@ function keepPanel(deposit: Flow, pieces: Piece[], { now, example, redraw, leave
     'section',
     'panel keep',
     build('h2', 'saved', icon('umbrella'), 'Saved in this browser'),
-    element('p', 'Come back to this page any time. It reads new payments and tells you when an amount is ready'),
+    element('p', 'Come back to this page any time. It reads new deposits and tells you when an amount is ready'),
     pending && calendar,
     pending && element('p', `${days.length === 1 ? 'A reminder' : 'Reminders'} for ${days.join(', ')}. No amounts and no wallet in ${days.length === 1 ? 'it' : 'them'}`, 'hint'),
     remove,

@@ -4,7 +4,7 @@ import type { Flow } from '../core/types.ts'
 import { day, moment, plural, snapshot, tokenOf, walletFlows, withSymbol } from '../ui/data.ts'
 import { build, button, element, icon, link } from '../ui/dom.ts'
 import { savedPlan, type Subject } from './store.ts'
-import { advise, crowdOf, dayName, paidOn, sharedBy, shortAddress } from './words.ts'
+import { advise, crowdOf, dayName, paidOn, sharedBy, shortAddress, stepOf } from './words.ts'
 
 export interface PaymentsActions {
   /** Looks somebody else up. */
@@ -69,14 +69,14 @@ function nothingFound(address: string, actions: PaymentsActions): HTMLElement {
   return build(
     'section',
     'panel nothing',
-    build('h1', '', 'No payments in from this wallet'),
+    build('h1', '', 'No deposits from this wallet'),
     element('p', `${shortAddress(address)} has not paid into AnomaPay between ${day(walletFlows[0]!.time)} and ${moment(snapshot.updatedAt)} UTC. One of these is probably why`, 'lead'),
     build(
       'ul',
       'reasons',
       option('You have not paid in yet', 'Pick an amount many wallets already use before you do', link('Choose an amount to pay in', './app#pay-in', 'btn you')),
-      option('You paid from another wallet', 'Look that one up, or paste the transaction hash of the payment', button('Look up another wallet', 'light', actions.leave)),
-      option('You paid minutes ago', 'New payments show up here after a few minutes', button('Check again', 'light', actions.refresh)),
+      option('You paid from another wallet', 'Look that one up, or paste the transaction hash of the deposit', button('Look up another wallet', 'light', actions.leave)),
+      option('You paid minutes ago', 'New deposits show up here after a few minutes', button('Check again', 'light', actions.refresh)),
       option('You paid with a swap', "AnomaPay swaps go through its own contract, so the public list does not name your wallet and there is no amount of yours to trace", link('How it works', './how-it-works', 'btn light')),
     ),
   )
@@ -86,12 +86,13 @@ export function paymentsScreen(subject: Subject, actions: PaymentsActions): HTML
   const paidIn = deposits(snapshot.flows, subject.address).filter((flow) => tokenOf(flow))
   const out = withdrawals(snapshot.flows, subject.address)
   if (paidIn.length === 0) return build('div', 'stack', nothingFound(subject.address, actions), out.length > 0 && takenOut(out))
-  const title = subject.example ? 'An example wallet, not yours' : 'Your payments in'
-  const lead = `${shortAddress(subject.address)} paid in ${plural(paidIn.length, 'time')}. Pick a payment to plan how it comes out. An amount can come out once ${CROWD_MIN} wallets share it and ${COMPANY} others have paid in after you`
+  const title = subject.example ? 'An example wallet, not yours' : 'Your deposits'
+  const lead = `${shortAddress(subject.address)} paid in ${plural(paidIn.length, 'time')}. An amount is OK to take out once ${CROWD_MIN} wallets have used it and ${COMPANY} others paid in that much or more after you`
+  const several = paidIn.length > 1
   return build(
     'div',
     'stack',
-    build('div', 'heading', build('h1', '', title), element('p', lead, 'lead')),
+    build('div', 'heading', stepOf(2, 'Pick a deposit'), build('h1', '', title), element('p', lead, 'lead'), several && element('p', 'Take out one amount at a time, with two days or more between any two', 'lead')),
     build('ul', 'payments', ...paidIn.map((deposit) => row(readDeposit(snapshot.flows, deposit, actions.now), actions))),
     out.length > 0 && takenOut(out),
     build('p', 'also', 'Paying in again? ', link('Choose an amount others already use', './app#pay-in')),

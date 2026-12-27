@@ -21,20 +21,3 @@ export function hoursForCompany(flows: readonly Flow[], token: string, amount: b
   }
   return null
 }
-
-/**
- * Withdrawals made within an hour of a deposit large enough to cover them, and how many of those
- * had only one such wallet in that hour. The time alone points at that wallet.
- */
-export function rushedWithdrawals(flows: readonly Flow[]): { rushed: number; single: number } {
-  let rushed = 0
-  let single = 0
-  for (const out of flows) {
-    if (out.kind !== 'wallet' || out.direction !== 'withdraw') continue
-    const recent = covering(flows, out.token, BigInt(out.amount)).filter((flow) => flow.time < out.time && out.time - flow.time <= HOUR)
-    if (recent.length === 0) continue
-    rushed += 1
-    if (wallets(recent) === 1) single += 1
-  }
-  return { rushed, single }
-}
