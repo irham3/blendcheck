@@ -152,11 +152,13 @@
 
 @media (max-width: 700px) {
   .app .nav { height: auto; }
-  .app .nav .in { flex-wrap: wrap; gap: 4px 18px; padding-block: 12px; }
+  .app .nav .in { flex-wrap: wrap; gap: 0 18px; padding-block: 6px; }
   .app .nav nav a { font-size: 14.5px; }
+  .app .nav nav a, .back { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; }
+  .app .btn.ghost, .quiet { min-height: 44px; }
   .app .nav nav a:last-child { display: none; }
   #account { flex: 1 0 100%; justify-content: space-between; }
-  .record .in { padding-block: 10px; }
+  .record .in { padding-block: 4px; }
   .app main { padding-block: 22px 40px; }
   .panel, .find, .nothing { padding: 20px 16px; }
   .paste { flex-direction: column; }
