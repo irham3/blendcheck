@@ -21,7 +21,7 @@ export function verdictFor(direction: Direction, level: Level, wallets: number, 
   }
   if (direction === 'deposit') {
     return level === 'crowd'
-      ? { headline: 'This blends in', detail: `${wallets} wallets have paid in ${amount}. With yours it is ${wallets + 1}` }
+      ? { headline: 'This blends in', detail: `${wallets} wallets have paid in ${amount}, so a watcher has to pick between them` }
       : { headline: 'This blends in a little', detail: `You would be one of only ${wallets + 1} wallets that paid in ${amount}. A more common amount hides you better` }
   }
   if (level === 'one') {

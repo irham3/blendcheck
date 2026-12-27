@@ -12,7 +12,7 @@ It counts the wallets that paid in exactly your amount and the other wallets tha
 
 - Several withdrawals that add up to a deposit, gas funding, address reuse and anything off chain.
 - A watcher who also runs infrastructure you connect to (RPC, indexer, network).
-- Payments after the last read. The page reads again every five minutes while it is open and shows the time it read up to.
+- Payments after the last read. The page reads again every five minutes while it is open and shows the time it read up to. No answer is given from a half finished read, unless you choose to go on with the older list, which then carries a warning.
 - A public plan. The rules are open, so a watcher can look for amounts that this tool suggests, a few days apart. Shared amounts are chosen because other wallets use them too.
 
 ## The tool itself
@@ -25,5 +25,5 @@ It counts the wallets that paid in exactly your amount and the other wallets tha
 - A copied amount stays on the clipboard until something else replaces it.
 - The first page keeps the amount in the URL fragment. A shared link reveals the figure to whoever gets it, and it stays in browser history.
 - Cloudflare serves the files and can log visits like any web host.
-- A wrong or tampered node or data file would give wrong counts, for example by leaving payments out. The next published record, at most a few hours later, replaces what this browser stored. The page checks the shape of what it reads, not its truth; `npm run data:verify` compares every stored row with receipts from another node.
+- A wrong or tampered node or data file would give wrong counts, for example by leaving payments out. The next published record, at most a few hours later, replaces what this browser stored. The page refuses a record that is shorter than the last one or ahead of what the chain can have produced, but it does not check the truth of each row; `npm run data:verify` compares every stored row with receipts from another node.
 - A request link is not signed. Send it over a channel the payer trusts.

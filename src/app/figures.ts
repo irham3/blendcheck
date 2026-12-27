@@ -54,7 +54,7 @@ export function figuresPanel(pick: (value: string) => void, chooseToken: (token:
     if (contents !== drawn) bars.replaceChildren(...shown.map((group) => column(group, token)))
     drawn = contents
     for (const [index, group] of shown.entries()) bars.children[index]!.querySelector('button')!.setAttribute('aria-pressed', String(group.amount === figure))
-    count.textContent = `${plural(paidIn.reduce((sum, group) => sum + group.deposits, 0), 'payment')} in so far`
+    count.textContent = `${plural(paidIn.reduce((sum, group) => sum + group.deposits, 0), 'deposit')} so far`
     const hidden = paidIn.length - shown.length
     more.textContent = `Each umbrella is a wallet that paid in exactly that amount. Pick a tall stack${hidden > 0 ? `. ${plural(hidden, 'more amount')}, used by one wallet each, ${hidden === 1 ? 'is' : 'are'} not drawn` : ''}`
   }

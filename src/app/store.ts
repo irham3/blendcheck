@@ -37,9 +37,12 @@ export function storedSubject(): Subject | null {
 }
 export const storeSubject = (subject: Subject | null): boolean => store(SUBJECT, subject)
 
+/** Seconds that a date can be made of. Anything else in storage would break the page each time it is drawn. */
+const isTime = (value: unknown): boolean => Number.isFinite(value) && Math.abs(value as number) < 8.64e12
+
 function isPiece(value: unknown): value is Piece {
   const piece = value as Partial<Piece> | null
-  return !!piece && typeof piece.amount === 'string' && /^[1-9]\d*$/.test(piece.amount) && Number.isFinite(piece.date) && (piece.takenAt === undefined || Number.isFinite(piece.takenAt))
+  return !!piece && typeof piece.amount === 'string' && /^[1-9]\d*$/.test(piece.amount) && isTime(piece.date) && (piece.takenAt === undefined || isTime(piece.takenAt))
 }
 
 /** Saved plans by the transaction of the payment they are for. */

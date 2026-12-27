@@ -61,7 +61,7 @@ export function payInScreen(wantedToken: string | null, wantedAmount: string | n
       element('h2', verdict.headline),
       element('p', verdict.detail),
       anomaPayLink('deposit', token, formatAmount(units, token.decimals), wallets > 0 ? 'you' : 'ghost'),
-      build('p', 'hint', 'After you have paid, ', link('find your payment here', './app'), ' and plan how it comes out'),
+      build('p', 'hint', 'After you have paid, ', link('find your deposit here', './app'), ' and plan how it comes out'),
     )
   }
   input.addEventListener('input', draw)

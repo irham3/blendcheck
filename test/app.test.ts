@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { calendarFile } from '../src/core/calendar.ts'
 import { ERC20_FORWARDER, PAID_IN_TOPIC } from '../src/core/chain.ts'
-import { isSnapshot, readNewer } from '../src/core/live.ts'
+import { continues, isSnapshot, readNewer } from '../src/core/live.ts'
 import { pieceState, readDeposit, schedule, takeOut } from '../src/core/plan.ts'
 import { movedTo, readScreen } from '../src/core/routes.ts'
 import type { Flow, Snapshot } from '../src/core/types.ts'
@@ -85,6 +85,13 @@ it('keeps amounts and wallets out of the calendar file', () => {
   const file = calendarFile([NOW, NOW + DAY], 'https://example.test/app', NOW)
   expect(file.match(/BEGIN:VEVENT/g)).toHaveLength(2)
   expect(file).not.toMatch(/USDT|0x/)
+})
+
+it('refuses a record that is shorter or ahead of the chain', () => {
+  const known: Snapshot = { updatedAt: 1000, lastBlock: 100, flows: [] }
+  expect(continues(known, { ...known, updatedAt: 1100, lastBlock: 300 })).toBe(true)
+  expect(continues(known, { ...known, updatedAt: 1100, lastBlock: 9_000_000 })).toBe(false)
+  expect(continues({ ...known, flows: [{} as Flow] }, { ...known, updatedAt: 1100, lastBlock: 300 })).toBe(false)
 })
 
 describe('live read', () => {
