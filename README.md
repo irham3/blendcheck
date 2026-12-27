@@ -23,12 +23,12 @@ pie showData title USDT figures by wallets that used them
   "Two or more wallets" : 8
 ```
 
-Counted on 27 December 2026 from the payments into and out of AnomaPay's current forwarder on BNB Chain ([data/flows.json](data/flows.json)). The site counts again from live data each time it opens.
+Counted on 27 December 2026 from the payments into and out of AnomaPay's current forwarder on BNB Chain ([data/flows.json](data/flows.json)). The site counts again from live data each time it opens. In the app, an answer waits until every block has been read, and a failed read says how old the numbers are.
 
 ## Try it in a minute
 
-1. Open [the app](https://blendcheck.pages.dev/app). Connect a wallet, or paste an address or the transaction hash of a payment into AnomaPay. Without one, press "Open the example": a real public wallet, labelled as not yours.
-2. Each payment in says how many wallets share its amount and what to do: take it out now, wait for more wallets, with an estimated day, split it first, or keep it inside.
+1. Open [the app](https://blendcheck.pages.dev/app). Connect a wallet, or paste an address or the transaction hash of a deposit. Without one, press "Open the example": a real public wallet, labelled as not yours.
+2. Each deposit says how many wallets share its amount and what to do: take it out now, wait for more wallets, with an estimated day, split it first, or keep it inside.
 3. Press "Plan this one". You get the amounts, a day for each and what stays inside. "Save this plan" keeps it in this browser, and a calendar file holds the days.
 4. "Copy 1 and open AnomaPay" copies the amount and opens AnomaPay's screen for that token. If you are signed out, AnomaPay shows its sign-up page first: sign in, then press the button again.
 
@@ -91,7 +91,7 @@ In the data of 27 December 2026, 20 withdrawals came within an hour of a payment
 | Part | Status |
 |---|---|
 | Payments | Real BNB Chain mainnet events, read live. `npm run data:verify` compares every stored row with its receipt from another node |
-| Your payments | Found by address in that list. Payments made through a swap or moved from the older forwarder are left out, because their amounts say nothing about you |
+| Your deposits | Found by address in that list. Payments made through a swap or moved from the older forwarder are left out, because their amounts say nothing about you |
 | Answers and plans | Computed from that data in your browser. The waiting date is an estimate |
 | "I took this out" | You press it. The page cannot see which withdrawal was yours |
 | Example wallet | A real public address from the list, labelled as not yours |
