@@ -65,7 +65,9 @@ const isBlock = (value: unknown): value is { timestamp: string } => isHex((value
  * that fails half way keeps what it had. Only the forwarder's address is sent, never a wallet's.
  */
 export async function readNewer(known: Snapshot, tokens: ReadonlySet<string>, save: (snapshot: Snapshot) => void): Promise<void> {
-  const head = Number(await askAny([...RECENT_NODES, ARCHIVE_NODE], 'eth_blockNumber', [], isHex)) - HEAD_MARGIN
+  // A node that lags behind what is known already is passed over.
+  const isAhead = (value: unknown): value is string => isHex(value) && Number(value) >= known.lastBlock
+  const head = Number(await askAny([...RECENT_NODES, ARCHIVE_NODE], 'eth_blockNumber', [], isAhead)) - HEAD_MARGIN
   const nodesFor = (from: number): readonly string[] => (from > head - RECENT_BLOCKS ? [...RECENT_NODES, ARCHIVE_NODE] : [ARCHIVE_NODE])
   const readSlice = async (from: number, to: number): Promise<Flow[]> => {
     const logs = await askAny(nodesFor(from), 'eth_getLogs', [{ address: ERC20_FORWARDER, fromBlock: hex(from), toBlock: hex(to) }], areEventLogs)

@@ -80,6 +80,8 @@ async function read(): Promise<void> {
     ended = 'behind'
   }
   if (furthest !== snapshot) useSnapshot(furthest)
+  // Nodes can agree on a head that is hours old. That read ended, but it is not current.
+  if (!isFresh()) ended = 'behind'
   tell(ended)
 }
 
@@ -91,7 +93,7 @@ export const isCurrent = (): boolean => state === 'current'
 
 /** What to know before relying on an answer, or null when the record is current. */
 export function staleWarning(): string | null {
-  if (state === 'current' || isFresh()) return null
+  if (isFresh()) return null
   const days = Math.floor(age() / DAY)
   const old = days > 0 ? `${plural(days, 'day')} old` : `from ${moment(snapshot.updatedAt)} UTC`
   return `The newest deposits and withdrawals are missing, so these answers are ${old}. ${days > 0 ? 'Do not take money out on them. Try again first' : 'Try again before you take money out'}`
