@@ -15,5 +15,5 @@ Read again on the [hackathon page](https://www.hackquest.io/hackathons/BNB-Priva
 |---|---|
 | Codebase | https://github.com/irham3/blendcheck |
 | App website | https://blendcheck.pages.dev/, the app at https://blendcheck.pages.dev/app |
-| X post | Not posted yet |
-| Video pitch | Recorded, not uploaded yet |
+| X post | https://x.com/irhamtria/status/2137082486794658119 |
+| Video pitch | https://youtu.be/sIR0B9Z73QE |

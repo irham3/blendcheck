@@ -9,7 +9,7 @@ Bring your wallet address. Leave knowing which amount to take out of AnomaPay on
 
 Built on <a href="https://www.bnbchain.org/"><picture><source media="(prefers-color-scheme: dark)" srcset="public/brand/partners/bnb-chain-logo.svg" /><img src="public/brand/partners/bnb-chain-logo-black.svg" height="22" alt="BNB Chain" align="center" /></picture></a> &nbsp; Uses <a href="https://anomapay.app/"><img src="docs/brand/anomapay-plate.svg" height="30" alt="" align="center" /> AnomaPay</a>
 
-App: **https://blendcheck.pages.dev/app** (an address is enough, no signature, no account). What it is: https://blendcheck.pages.dev/. Demo video: recorded, not uploaded yet.
+App: **https://blendcheck.pages.dev/app** (an address is enough, no signature, no account). What it is: https://blendcheck.pages.dev/. Demo video, 2:04: https://youtu.be/sIR0B9Z73QE.
 
 ![A plan for 3 USDT: three amounts of 1 USDT, each with its own day](docs/plan.png)
 
