@@ -3,15 +3,26 @@ import tokenData from '../../data/tokens.json'
 import { formatAmount } from '../core/amount.ts'
 import type { Flow, Snapshot, Token } from '../core/types.ts'
 
-export const snapshot = snapshotData as Snapshot
-export const walletFlows = snapshot.flows.filter((flow) => flow.kind === 'wallet')
+const allTokens = tokenData as Token[]
+export const tokenAddresses: ReadonlySet<string> = new Set(allTokens.map((token) => token.address))
 
-const activity = (token: Token): number => walletFlows.filter((flow) => flow.token === token.address).length
+/** The public record as far as it has been read. `useSnapshot` replaces all of these together. */
+export let snapshot: Snapshot
+export let walletFlows: Flow[]
 /** Tokens that have moved at least once, busiest first. */
-export const tokens = (tokenData as Token[]).filter((token) => activity(token) > 0).sort((a, b) => activity(b) - activity(a))
-export const mainToken = tokens[0]!
-const tokenByAddress = new Map(tokens.map((token) => [token.address, token]))
-export const tokenOf = (flow: Flow): Token | undefined => tokenByAddress.get(flow.token)
+export let tokens: Token[]
+export let mainToken: Token
+
+export function useSnapshot(next: Snapshot): void {
+  snapshot = next
+  walletFlows = next.flows.filter((flow) => flow.kind === 'wallet')
+  const activity = (token: Token): number => walletFlows.filter((flow) => flow.token === token.address).length
+  tokens = allTokens.filter((token) => activity(token) > 0).sort((a, b) => activity(b) - activity(a))
+  mainToken = tokens[0]!
+}
+useSnapshot(snapshotData as Snapshot)
+
+export const tokenOf = (flow: Flow): Token | undefined => allTokens.find((token) => token.address === flow.token)
 
 export const plural = (count: number, word: string): string => `${count} ${word}${count === 1 ? '' : 's'}`
 export const withSymbol = (units: bigint, token: Token): string => `${formatAmount(units, token.decimals)} ${token.symbol}`

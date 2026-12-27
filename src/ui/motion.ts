@@ -35,7 +35,7 @@ function startScrolling(): void {
   // Sections change height with the answer, which moves every trigger below them.
   const remeasure = gsap.delayedCall(0.2, () => ScrollTrigger.refresh()).pause()
   const observer = new ResizeObserver(() => remeasure.restart(true))
-  for (const id of ['top', 'ledger', 'tools']) observer.observe(byId(id))
+  for (const id of ['top', 'ledger']) observer.observe(byId(id))
 }
 
 function followRoute(): void {
@@ -70,11 +70,7 @@ function arrive(targets: string, trigger: string, vars: gsap.TweenVars): void {
 function entrances(): void {
   gsap.from('.pitch h1 span, .pitch p', { y: 34, opacity: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out' })
   arrive('#rows tr', '.sheet', { y: 14, opacity: 0, duration: 0.45, stagger: 0.045 })
-  arrive('#bars svg', '.plot', { y: -60, opacity: 0, duration: 0.55, stagger: { amount: 0.45 } })
-  arrive('#road li:not(.you)', '#road', { x: -50, opacity: 0, duration: 0.7, stagger: { amount: 0.3 } })
-  arrive('#parts li', '#parts', { scaleX: 0, transformOrigin: 'left', duration: 0.6, stagger: 0.07 })
-  for (const cell of document.querySelectorAll('.cell, .job')) inView(cell, () => void animate(cell, { opacity: [0, 1], y: [26, 0] }, { ...SPRING, duration: 0.7 }), { amount: 0.15 })
-  inView('.near', () => void animate('.near .hit', { opacity: [0, 1], x: [-24, 0] }, { ...SPRING, duration: 0.8, delay: 0.25 }))
+  for (const cell of document.querySelectorAll('.job')) inView(cell, () => void animate(cell, { opacity: [0, 1], y: [26, 0] }, { ...SPRING, duration: 0.7 }), { amount: 0.15 })
   inView('.faq', () => void animate('.faq details', { opacity: [0, 1], y: [18, 0] }, { ...SPRING, delay: stagger(0.06), duration: 0.5 }), { amount: 0.3 })
   press('.btn', (button) => {
     animate(button, { scale: 0.96 }, { ...SPRING, duration: 0.2 })
