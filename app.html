@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blendcheck app: plan what you take out of AnomaPay</title>
+    <meta
+      name="description"
+      content="Find your own payments into AnomaPay and get a plan for taking them out: which amounts, on which days, and what to leave inside."
+    />
+    <link rel="canonical" href="https://blendcheck.pages.dev/app" />
+    <meta property="og:url" content="https://blendcheck.pages.dev/app" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Blendcheck app: plan what you take out of AnomaPay" />
+    <meta property="og:description" content="Bring your wallet address. Leave with the amounts to take out and a day for each." />
+    <meta property="og:image" content="https://blendcheck.pages.dev/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#08090b" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/app/main.ts"></script>
+  </head>
+  <body class="app">
+    <a class="skip" href="#screen">Skip to your payments</a>
+    <header class="nav">
+      <div class="in">
+        <a class="brand" href="./"
+          ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg>Blendcheck</a
+        >
+        <nav aria-label="Pages"><a href="./app">Your payments</a><a href="./app#pay-in">Pay in</a><a href="./how-it-works">How it works</a></nav>
+        <div id="account"></div>
+      </div>
+    </header>
+    <div class="record">
+      <div class="in"><p id="record" role="status"></p><button class="quiet" id="refresh" type="button">Check again</button></div>
+    </div>
+    <main class="in" id="screen" tabindex="-1">
+      <noscript><p class="error">Blendcheck needs JavaScript to look up your payments</p></noscript>
+    </main>
+    <footer class="in">
+      <p>An independent tool, not made by AnomaPay. It reads public data and never asks you to sign or send anything</p>
+    </footer>
+    <!-- Arrows: Phosphor Icons, MIT -->
+    <svg width="0" height="0" class="defs" aria-hidden="true">
+      <symbol id="umbrella" viewBox="0 0 100 100">
+        <g transform="translate(0 0) scale(1.0) rotate(0 50 50)">
+          <path d="M50 50L96.00 50.00Q86.96 65.31 82.53 82.53Z" fill="currentColor" />
+          <path d="M50 50L82.53 82.53Q65.31 86.96 50.00 96.00Z" fill="currentColor" />
+          <path d="M50 50L82.53 82.53Q65.31 86.96 50.00 96.00Z" opacity=".2" />
+          <path d="M50 50L50.00 96.00Q34.69 86.96 17.47 82.53Z" fill="currentColor" />
+          <path d="M50 50L17.47 82.53Q13.04 65.31 4.00 50.00Z" fill="currentColor" />
+          <path d="M50 50L17.47 82.53Q13.04 65.31 4.00 50.00Z" opacity=".2" />
+          <path d="M50 50L4.00 50.00Q13.04 34.69 17.47 17.47Z" fill="currentColor" />
+          <path d="M50 50L17.47 17.47Q34.69 13.04 50.00 4.00Z" fill="currentColor" />
+          <path d="M50 50L17.47 17.47Q34.69 13.04 50.00 4.00Z" opacity=".2" />
+          <path d="M50 50L50.00 4.00Q65.31 13.04 82.53 17.47Z" fill="currentColor" />
+          <path d="M50 50L82.53 17.47Q86.96 34.69 96.00 50.00Z" fill="currentColor" />
+          <path d="M50 50L82.53 17.47Q86.96 34.69 96.00 50.00Z" opacity=".2" />
+          <circle cx="50" cy="50" r="6" fill="#181c27" />
+        </g>
+      </symbol>
+      <symbol id="in" viewBox="0 0 256 256">
+        <path d="M200.49,72.48,93,180h75a12,12,0,0,1,0,24H64a12,12,0,0,1-12-12V88a12,12,0,0,1,24,0v75L183.51,55.51a12,12,0,0,1,17,17Z" />
+      </symbol>
+      <symbol id="out" viewBox="0 0 256 256">
+        <path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z" />
+      </symbol>
+    </svg>
+  </body>
+</html>

@@ -31,10 +31,9 @@
           ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg>Blendcheck</a
         >
         <nav aria-label="Sections">
-          <a href="#what">What it does</a><a href="#ledger">Public record</a><a href="#tools">Checks</a><a href="#limits">Limits</a
-          ><a href="./how-it-works.html">How it works</a>
+          <a href="#what">What it does</a><a href="#ledger">Public record</a><a href="#limits">Limits</a><a href="./how-it-works">How it works</a>
         </nav>
-        <a class="btn light" href="#top" data-focus>Check an amount</a>
+        <a class="btn you" href="./app">Open the app</a>
       </div>
     </header>
     <main>
@@ -46,8 +45,8 @@
           <div class="pitch">
             <h1 class="lines"><span>Can your amount</span> <span>be traced?</span></h1>
             <p>
-              AnomaPay keeps your payments private, but the amounts you pay in and take out are public. If nobody else used the same amount, it points to you. Check yours
-              here first
+              AnomaPay keeps your payments private, but the amounts you pay in and take out are public. If nobody else used the same amount, it points to you. Try one
+              here, then plan it with your own payments in the app
             </p>
           </div>
           <div class="console" id="console">
@@ -62,8 +61,8 @@
                   </select></label
                 >
                 <label class="chip num"
-                  ><span class="sr">Amount, or the transaction hash of a payment in</span
-                  ><input id="amount" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.1" aria-describedby="amount-error"
+                  ><span class="sr">Amount</span
+                  ><input id="amount" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.07" aria-describedby="amount-error"
                 /></label>
                 <label class="chip"
                   ><span class="sr">Token</span
@@ -78,9 +77,9 @@
               <p class="try">
                 <span id="amount-error" role="alert"></span
                 ><span id="examples"
-                  >Examples <button type="button" data-try="1">1</button><button type="button" data-try="3">3</button
-                  ><button type="button" data-try="7.42">7.42</button> or paste a transaction hash</span
-                ><span class="safe">No wallet needed. Nothing you type leaves this page</span>
+                  >This is an example. Try <button type="button" data-try="1">1</button><button type="button" data-try="3">3</button
+                  ><button type="button" data-try="7.42">7.42</button> </span
+                ><span class="safe">Nothing you type leaves this page</span>
               </p>
             </form>
             <div class="verdict" aria-live="polite">
@@ -88,7 +87,7 @@
                 <h2 id="headline"></h2>
                 <p id="detail"></p>
               </div>
-              <p class="act"><span id="act-note" role="status"></span><a class="btn you" id="act" href="#tools" rel="noreferrer"></a></p>
+              <p class="act"><a class="btn you" id="act" href="./app"></a></p>
             </div>
           </div>
         </div>
@@ -102,13 +101,13 @@
       </div>
 
       <section class="what" id="what" aria-labelledby="wh">
-        <h2 id="wh">AnomaPay moves your money. Blendcheck checks the amount first</h2>
+        <h2 id="wh">AnomaPay moves your money. Blendcheck tells you which amount, and when</h2>
         <div class="jobs">
           <article class="job">
             <h3>
-              <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg>First, check it in Blendcheck
+              <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg>First, plan it in Blendcheck
             </h3>
-            <p>It looks your amount up in the public record and counts the wallets that paid in the same one</p>
+            <p>Bring your wallet address. It finds your payments in, counts the wallets that share each amount, and tells you how much to take out and on which day</p>
             <ul id="compare"></ul>
             <dl>
               <div>
@@ -117,7 +116,7 @@
               </div>
               <div>
                 <dt>Your wallet</dt>
-                <dd>Not connected</dd>
+                <dd>Read only, never asked to sign</dd>
               </div>
             </dl>
           </article>
@@ -141,7 +140,7 @@
             </dl>
           </article>
         </div>
-        <p class="more">New to private payments? <a href="./how-it-works.html">Read how it works, step by step</a></p>
+        <p class="more">New to private payments? <a href="./how-it-works">Read how it works, step by step</a></p>
       </section>
 
       <section class="follow" id="follow" aria-labelledby="wt">
@@ -153,7 +152,7 @@
             </div>
             <fieldset class="seg">
               <legend class="sr">Amount to follow</legend>
-              <label><input type="radio" name="route" value="0.1" checked /><span>0.1 USDT</span></label
+              <label><input type="radio" name="route" value="0.07" checked /><span>0.07 USDT</span></label
               ><label><input type="radio" name="route" value="1" /><span>1 USDT</span></label>
             </fieldset>
           </div>
@@ -221,7 +220,7 @@
                     <p class="fig" id="reading-figure"></p>
                     <div class="pair" id="reading-pair"></div>
                     <p id="reading-text"></p>
-                    <button class="btn you" id="reading-use" type="button">Check this amount</button>
+                    <a class="btn you" href="./app">Look up my own payments</a>
                   </aside>
                 </div>
               </div>
@@ -229,118 +228,11 @@
           </div>
         </section>
         <div class="hatch"></div>
-        <section class="frame tools" id="tools" aria-labelledby="xt">
-          <div class="sec">
-            <h2 id="xt">Stay in the crowd</h2>
-            <p>Use a common amount, give it time, or split an odd one. These tools help with each</p>
-          </div>
-          <div class="bento">
-            <article class="cell wide" id="figures">
-              <div class="txt">
-                <h3 id="figures-title"></h3>
-                <p>Each umbrella is a wallet that paid in that exact amount. Pick a tall stack</p>
-              </div>
-              <div class="ui">
-                <div class="bar">
-                  <fieldset class="seg pale" id="figure-tokens"><legend class="sr">Token</legend></fieldset>
-                  <span id="figure-count"></span>
-                </div>
-                <div class="plot">
-                  <p class="cover"><span>5 wallets, real cover</span></p>
-                  <ul id="bars"></ul>
-                </div>
-                <p class="caption" id="figure-summary" aria-live="polite"></p>
-              </div>
-            </article>
-            <article class="cell">
-              <div class="ui near" aria-hidden="true">
-                <p><span>Paid in</span><b>3 USDT</b></p>
-                <i>0.3% apart, still a match</i>
-                <p class="hit"><span>Taken out</span><b>2.99 USDT</b></p>
-              </div>
-              <div class="txt">
-                <h3>Almost the same still counts</h3>
-                <p>A fee can shave a little off. Amounts up to 1% below one that was paid in still count as a match</p>
-                <button class="btn ghost" type="button" data-try="2.99">Try 2.99</button>
-              </div>
-            </article>
-            <article class="cell">
-              <div class="ui hash" aria-hidden="true">
-                <p><span id="hash"></span></p>
-                <dl>
-                  <dt>Amount</dt>
-                  <dd id="hash-amount"></dd>
-                  <dt>Paid in</dt>
-                  <dd id="hash-time"></dd>
-                  <dt>Same amount</dt>
-                  <dd id="hash-wallets"></dd>
-                </dl>
-              </div>
-              <div class="txt">
-                <h3>Start from your own payment</h3>
-                <p>Paste its transaction hash and the amount, token and time fill themselves in</p>
-                <button class="btn ghost" type="button" id="hash-use">Try this one</button>
-              </div>
-            </article>
-            <article class="cell wide dark" id="timing">
-              <div class="txt">
-                <h3>Leave too soon and the time tells on you</h3>
-                <p><b id="rushed"></b> amounts taken out within an hour of a large enough payment in could be linked by time alone</p>
-              </div>
-              <div class="ui track">
-                <ul id="road" aria-hidden="true"></ul>
-                <label class="sl"><span>When did you pay in?</span><input id="ago" type="range" min="0" max="6" step="1" /></label>
-                <ol id="ticks" aria-hidden="true"></ol>
-              </div>
-              <p class="odds" aria-live="polite"><strong id="odds"></strong><span id="odds-note"></span></p>
-            </article>
-            <article class="cell wide" id="split">
-              <div class="txt">
-                <h3>Split an odd amount into common ones</h3>
-                <p>Take the pieces out days apart, or they can be added back together</p>
-              </div>
-              <div class="ui duo">
-                <div class="alloc">
-                  <label class="sl"
-                    ><span>Amount to move</span><output id="sum"></output><input id="slide" type="range" min="0.1" max="20" step="0.1" value="9.3"
-                  /></label>
-                  <ul id="parts"></ul>
-                </div>
-                <div class="plan">
-                  <h4>Your plan for taking it out</h4>
-                  <ol id="plan"></ol>
-                  <button class="btn light" id="copy-plan" type="button">Copy the plan</button>
-                </div>
-              </div>
-              <p class="caption" id="split-note"></p>
-            </article>
-            <article class="cell" id="request">
-              <div class="ui ask" aria-hidden="true">
-                <div><span>Payment request</span><b id="request-figure"></b><span id="request-note"></span></div>
-              </div>
-              <div class="txt">
-                <h3>Ask to be paid a shared amount</h3>
-                <p>Make an AnomaPay request for an amount you can take out later without standing out</p>
-                <label class="addr"
-                  ><span>Your pay address</span
-                  ><input id="address" autocomplete="off" spellcheck="false" placeholder="Paste it to make the link" aria-describedby="link-status"
-                /></label>
-                <div id="request-result">
-                  <p id="link-status" role="status"></p>
-                  <p class="links" id="link-actions" hidden>
-                    <a class="btn light" id="link" target="_blank" rel="noreferrer">Open the request</a
-                    ><button class="btn ghost" id="copy-link" type="button">Copy link</button>
-                  </p>
-                </div>
-              </div>
-            </article>
-          </div>
-        </section>
-        <div class="hatch"></div>
         <section class="frame limits" id="limits" aria-labelledby="mt">
           <div>
             <h2 id="mt">What it cannot tell you</h2>
             <p id="source"></p>
+            <p id="read-at" role="status"></p>
             <p class="built">
               <span>Built on <img src="./brand/partners/bnb-chain-logo-black.svg" alt="BNB Chain" width="136" height="24" /></span
               ><span>Uses <img src="./brand/partners/anomapay-icon.svg" alt="" width="26" height="26" /> AnomaPay</span>
@@ -352,6 +244,10 @@
               <p>Money can move privately inside the pool before it comes out</p>
             </details>
             <details>
+              <summary>The hour you pick can point to you too</summary>
+              <p id="rushed"></p>
+            </details>
+            <details>
               <summary>Sums are not checked</summary>
               <p>Several smaller amounts that add up to what you paid in can still link you. So can a wallet you use on both sides</p>
             </details>
@@ -360,8 +256,11 @@
               <p>Swap legs, the move from the older forwarder, and history before that move</p>
             </details>
             <details>
-              <summary>Nothing you type leaves this page</summary>
-              <p>There is no wallet connection and no server. The check runs on data that came with the page</p>
+              <summary>Your address stays in your browser</summary>
+              <p>
+                The page downloads the whole public list, from a copy on GitHub and from public BNB Chain nodes, and looks you up inside your browser. Your address,
+                amount and plan are not part of any request
+              </p>
             </details>
           </div>
         </section>
@@ -370,14 +269,14 @@
           <div class="pad">
             <section class="end" aria-labelledby="et">
               <h2 id="et" class="lines"><span>Blend in before</span> <span>you move it</span></h2>
-              <a class="btn you" href="#top" data-focus>Check an amount</a>
+              <a class="btn you" href="./app">Open the app</a>
             </section>
           </div>
           <footer>
             <a class="brand" href="#top"
               ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg>Blendcheck</a
             >
-            <a href="./how-it-works.html">How it works</a>
+            <a href="./how-it-works">How it works</a>
             <p>An independent tool, not made by AnomaPay. The BNB Chain and AnomaPay logos belong to their owners, who do not endorse it</p>
           </footer>
         </div>

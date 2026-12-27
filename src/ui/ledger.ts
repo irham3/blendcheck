@@ -6,11 +6,12 @@ import { byId, element, icon } from './dom.ts'
 import { appear, resize, slideThumb } from './transitions.ts'
 
 const PAGE = 6
-const newestFirst = walletFlows.filter((flow) => tokenOf(flow)).reverse()
+const newestFirst = (): Flow[] => walletFlows.filter((flow) => tokenOf(flow)).reverse()
 /** The row the page opens on: a real withdrawal that only one deposit fits. */
-let chosen = exposedPair(walletFlows, mainToken.address)?.withdrawal ?? newestFirst[0]!
-let listed = newestFirst
-let page = Math.max(Math.floor(listed.indexOf(chosen) / PAGE), 0)
+let chosen: Flow
+let listed: Flow[]
+let page = 0
+let shown = ''
 
 const rows = byId('rows')
 const reading = byId('reading')
@@ -85,10 +86,13 @@ function conclusion(same: Flow[]): string {
   return wallets === 1 ? 'Only one wallet had paid this in before. Whoever took it out is probably the same person' : `${wallets} wallets had paid this in before, so the amount alone does not say which one took it out`
 }
 
+const matchingRows = (direction: string): Flow[] => newestFirst().filter((flow) => !direction || flow.direction === direction)
+
 function filter(direction: string): void {
-  const matching = direction ? newestFirst.filter((flow) => flow.direction === direction) : newestFirst
+  const matching = matchingRows(direction)
   const first = matching[0]
   if (!first) return
+  shown = direction
   listed = matching
   chosen = first
   page = 0
@@ -103,12 +107,29 @@ function turnPage(step: number): void {
   appear(rows.children, 25)
 }
 
-export function setUpLedger(check: (flow: Flow) => void): void {
+function openOnExample(): void {
+  listed = newestFirst()
+  chosen = exposedPair(walletFlows, mainToken.address)?.withdrawal ?? listed[0]!
+  page = Math.max(Math.floor(listed.indexOf(chosen) / PAGE), 0)
+}
+
+/** Newer payments join the top of the list. The chosen row stays chosen and in view. */
+export function updateLedger(): void {
+  const before = listed.length
+  listed = matchingRows(shown)
+  if (listed.length === before) return
+  chosen = listed.find((flow) => flow.tx === chosen.tx && flow.token === chosen.token) ?? listed[0]!
+  page = Math.max(Math.floor(listed.indexOf(chosen) / PAGE), 0)
+  draw()
+  drawReading()
+}
+
+export function setUpLedger(): void {
   for (const input of document.querySelectorAll<HTMLInputElement>('input[name=show]')) input.addEventListener('change', () => filter(input.value))
   newer.addEventListener('click', () => turnPage(-1))
   older.addEventListener('click', () => turnPage(1))
-  byId('reading-use').addEventListener('click', () => check(chosen))
   slideThumb(byId('filter'))
+  openOnExample()
   draw()
   drawReading()
 }
@@ -117,7 +138,7 @@ export function setUpLedger(check: (flow: Flow) => void): void {
 export function fillTape(): void {
   const strip = (): HTMLElement => {
     const group = element('div')
-    for (const flow of newestFirst.slice(0, 18)) {
+    for (const flow of newestFirst().slice(0, 18)) {
       const token = tokenOf(flow)!
       const item = element('span')
       item.append(arrow(flow), element('b', `${brief(BigInt(flow.amount), token, 4)} ${token.symbol}`), moment(flow.time))
@@ -125,5 +146,5 @@ export function fillTape(): void {
     }
     return group
   }
-  byId('tape').append(strip(), strip())
+  byId('tape').replaceChildren(strip(), strip())
 }

@@ -37,14 +37,14 @@
           <a href="#who">Who does what</a><a href="#public">What is public</a><a href="#steps-to-use">How to use it</a><a href="#answers">The answers</a
           ><a href="#words">Words</a>
         </nav>
-        <a class="btn light" href="./">Check an amount</a>
+        <a class="btn you" href="./app">Open the app</a>
       </div>
     </header>
     <main>
       <section class="intro">
         <div class="wrap">
           <h1 class="lines"><span>How Blendcheck</span> <span>works</span></h1>
-          <p>Blendcheck tells you if an amount is easy to trace before you use it in AnomaPay. It needs no wallet and no account</p>
+          <p>Blendcheck finds your payments into AnomaPay and tells you how much to take out, and on which day, so it is harder to trace. An address is enough, with no account and no signature</p>
         </div>
       </section>
       <div class="day guide">
@@ -63,8 +63,8 @@
             </li>
             <li>
               <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg>
-              <h3>Blendcheck checks the amount</h3>
-              <p>It reads the public list and counts who else used your amount. It is a separate tool, not made by AnomaPay, and it never holds your money</p>
+              <h3>Blendcheck picks the amount and the day</h3>
+              <p>It reads the public list, counts who else used your amount, and plans how to take it out. It is a separate tool, not made by AnomaPay, and it never holds your money</p>
             </li>
           </ul>
         </section>
@@ -139,66 +139,45 @@
         <div class="hatch"></div>
         <section class="frame" id="steps-to-use" aria-labelledby="g4">
           <div class="sec">
-            <h2 id="g4">Check before every move</h2>
-            <p>Do it when you pay in and again when you take out</p>
+            <h2 id="g4">From your wallet to a plan</h2>
+            <p>Not paid in yet? Start with <a href="./app#pay-in">an amount to pay in</a></p>
           </div>
           <ol class="use" data-arrive>
             <li>
               <div>
-                <h3>Say what you want to do</h3>
-                <p>Choose pay in or take out, then type the amount</p>
+                <h3>Find your payments in</h3>
+                <p>Connect a wallet, or paste an address or a transaction hash. It is looked up inside your browser</p>
               </div>
               <div class="shot" aria-hidden="true">
-                <p class="say">I want to <span class="chip-pic">take out</span> <span class="chip-pic you">0.1</span> <span class="chip-pic">USDT</span></p>
+                <p class="say"><span class="chip-pic">0x3f…a21c</span> paid in <span class="chip-pic you">3 USDT</span></p>
               </div>
             </li>
             <li>
               <div>
                 <h3>Read the answer</h3>
-                <p>It shows right below what you typed</p>
+                <p>Each payment says take it out, wait, or split it, and why</p>
               </div>
               <div class="shot answer" aria-hidden="true">
-                <b>Easy to trace</b><span>Only one wallet has paid in 0.1 USDT, so taking it out points to that wallet. If it is yours, take out a different amount</span>
+                <b>Split it first</b><span>Only 3 wallets have paid in 3 USDT, so taking it out whole is easy to trace</span>
               </div>
             </li>
             <li>
               <div>
-                <h3>Change it if it stands out</h3>
-                <p>Pick an amount more wallets used, wait longer, or split it</p>
+                <h3>Save the plan</h3>
+                <p>You get the amounts and a day for each. Save it in your browser and put the days in your calendar</p>
               </div>
               <div class="shot picks" aria-hidden="true">
-                <p class="was">
-                  <b>0.1 USDT</b
-                  ><i
-                    ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg></i
-                  ><span>1 wallet</span>
-                </p>
-                <p>
-                  <b>3 USDT</b
-                  ><i
-                    ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg
-                    ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg
-                    ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg></i
-                  ><span>3 wallets</span>
-                </p>
-                <p>
-                  <b>1 USDT</b
-                  ><i
-                    ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg
-                    ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg
-                    ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg
-                    ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg
-                    ><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#umbrella" /></svg></i
-                  ><span>5 wallets</span>
-                </p>
+                <p><b>1 USDT</b><i><svg viewBox="0 0 100 100"><use href="#umbrella" /></svg><svg viewBox="0 0 100 100"><use href="#umbrella" /></svg><svg viewBox="0 0 100 100"><use href="#umbrella" /></svg><svg viewBox="0 0 100 100"><use href="#umbrella" /></svg><svg viewBox="0 0 100 100"><use href="#umbrella" /></svg></i><span>Today</span></p>
+                <p><b>1 USDT</b><i><svg viewBox="0 0 100 100"><use href="#umbrella" /></svg><svg viewBox="0 0 100 100"><use href="#umbrella" /></svg><svg viewBox="0 0 100 100"><use href="#umbrella" /></svg><svg viewBox="0 0 100 100"><use href="#umbrella" /></svg><svg viewBox="0 0 100 100"><use href="#umbrella" /></svg></i><span>In 4 days</span></p>
+                <p><b>1 USDT</b><i><svg viewBox="0 0 100 100"><use href="#umbrella" /></svg><svg viewBox="0 0 100 100"><use href="#umbrella" /></svg><svg viewBox="0 0 100 100"><use href="#umbrella" /></svg><svg viewBox="0 0 100 100"><use href="#umbrella" /></svg><svg viewBox="0 0 100 100"><use href="#umbrella" /></svg></i><span>In 7 days</span></p>
               </div>
             </li>
             <li>
               <div>
-                <h3>Move it in AnomaPay</h3>
-                <p>The button opens AnomaPay and copies the amount. You pay there, with your own wallet</p>
+                <h3>Take each one out in AnomaPay</h3>
+                <p>The button copies the amount and opens AnomaPay. Sign in there, then paste it</p>
               </div>
-              <div class="shot go" aria-hidden="true"><span>1 copied</span><span class="btn you">Take USDT out in AnomaPay</span></div>
+              <div class="shot go" aria-hidden="true"><span>1 is copied</span><span class="btn you">Copy 1 and open AnomaPay</span></div>
             </li>
           </ol>
         </section>
@@ -206,33 +185,44 @@
         <section class="frame" id="answers" aria-labelledby="g5">
           <div class="sec">
             <h2 id="g5">What each answer means</h2>
-            <p>Counts are from 23 December 2026 and change as more people use AnomaPay</p>
+            <p>The numbers here are examples. The app counts from the live public list</p>
           </div>
           <div class="pad">
             <ul class="answers">
               <li>
                 <div class="shot answer">
                   <i>1</i>
-                  <div><b>Harder to trace</b><span>5 wallets have paid in 1 USDT, so a watcher has to pick between them</span></div>
+                  <div><b>OK to take out now</b><span>7 wallets share 1 USDT, and 9 others paid in this much or more after you</span></div>
                 </div>
-                <p>Go ahead, once some time has passed</p>
-                <a href="./#token=USDT&amp;direction=withdraw&amp;amount=1" aria-label="Open this check: Harder to trace">Open this check</a>
+                <p>Take it out, to a wallet that has never paid in</p>
+              </li>
+              <li>
+                <div class="shot answer">
+                  <i>1</i>
+                  <div><b>Wait for 2 more wallets</b><span>7 wallets share 1 USDT, but only 2 others have paid in since you did</span></div>
+                </div>
+                <p>Come back around the day it names. That is an estimate from how fast wallets paid in lately</p>
               </li>
               <li>
                 <div class="shot answer">
                   <i>3</i>
-                  <div><b>Still fairly easy to trace</b><span>Only 3 wallets have paid in 3 USDT</span></div>
+                  <div><b>Split it first</b><span>Only 3 wallets have paid in 3 USDT. Smaller amounts have more wallets behind them</span></div>
                 </div>
-                <p>Look for a more common amount</p>
-                <a href="./#token=USDT&amp;direction=withdraw&amp;amount=3" aria-label="Open this check: Still fairly easy to trace">Open this check</a>
+                <p>Follow the smaller amounts, a few days apart</p>
               </li>
               <li>
                 <div class="shot answer">
-                  <i>0.1</i>
-                  <div><b>Easy to trace</b><span>Only one wallet has paid in 0.1 USDT</span></div>
+                  <i>0.07</i>
+                  <div><b>Keep it inside for now</b><span>Only one wallet has paid in 0.07 USDT, and no smaller amount has more</span></div>
                 </div>
-                <p>Take out a different amount</p>
-                <a href="./#token=USDT&amp;direction=withdraw&amp;amount=0.1" aria-label="Open this check: Easy to trace">Open this check</a>
+                <p>Leave it, and look again later</p>
+              </li>
+              <li>
+                <div class="shot answer">
+                  <i>2</i>
+                  <div><b>Looks taken out already</b><span>The same wallet later took out exactly 2 USDT</span></div>
+                </div>
+                <p>Nothing left to plan. Use another wallet next time</p>
               </li>
               <li>
                 <div class="shot answer">
@@ -240,23 +230,6 @@
                   <div><b>This would stand out</b><span>Nobody has paid in 7.42 USDT yet, so you would be the only one</span></div>
                 </div>
                 <p>Pay in a common amount instead</p>
-                <a href="./#token=USDT&amp;direction=deposit&amp;amount=7.42" aria-label="Open this check: This would stand out">Open this check</a>
-              </li>
-              <li>
-                <div class="shot answer">
-                  <i>2.99</i>
-                  <div><b>Very close to 3 USDT</b><span>A fee explains the small gap, so it counts as a match</span></div>
-                </div>
-                <p>Move further away from 3</p>
-                <a href="./#token=USDT&amp;direction=withdraw&amp;amount=2.99" aria-label="Open this check: Very close to 3 USDT">Open this check</a>
-              </li>
-              <li>
-                <div class="shot answer">
-                  <i>1</i>
-                  <div><b>Too soon to take it out</b><span>Nobody else has paid in enough since you did</span></div>
-                </div>
-                <p>Wait for the time it suggests</p>
-                <a href="./#token=USDT&amp;direction=withdraw&amp;amount=1&amp;paid=5" aria-label="Open this check: Too soon to take it out">Open this check</a>
               </li>
             </ul>
           </div>
@@ -291,7 +264,7 @@
             </div>
             <div>
               <dt>Transaction hash</dt>
-              <dd>The receipt number of a transfer, starting with 0x. Paste it into Blendcheck and it fills in the amount and time</dd>
+              <dd>The receipt number of a transfer, starting with 0x. Paste one into Blendcheck and it finds the payment</dd>
             </div>
           </dl>
         </section>
@@ -304,11 +277,11 @@
           <div class="faq">
             <details open>
               <summary>Does it hold or move my money?</summary>
-              <p>No. You type an amount and read an answer. Any payment happens in AnomaPay, with your own wallet</p>
+              <p>No. It reads your address and never asks for a signature. Any payment happens in AnomaPay, with your own wallet</p>
             </details>
             <details>
-              <summary>Does anyone see what I type?</summary>
-              <p>The check runs in your browser and the amount is not sent anywhere. It is kept in the page link, so anyone you share that link with will see it</p>
+              <summary>Who sees my address and my plan?</summary>
+              <p>Nobody but you. The page downloads the whole public list, from a copy on GitHub and from public BNB Chain nodes, and looks for you in it inside your browser. A saved plan stays in that browser until you delete it</p>
             </details>
             <details>
               <summary>What does it miss?</summary>
@@ -320,8 +293,8 @@
         <div class="frame">
           <div class="pad">
             <section class="end" aria-labelledby="g8">
-              <h2 id="g8" class="lines"><span>Try it with</span> <span>your amount</span></h2>
-              <a class="btn you" href="./">Check an amount</a>
+              <h2 id="g8" class="lines"><span>Try it with</span> <span>your payments</span></h2>
+              <a class="btn you" href="./app">Open the app</a>
             </section>
           </div>
           <footer>

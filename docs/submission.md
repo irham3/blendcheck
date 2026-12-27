@@ -6,14 +6,14 @@ Read again on the [hackathon page](https://www.hackquest.io/hackathons/BNB-Priva
 
 | Criterion | Where it is met | State |
 |---|---|---|
-| AnomaPay integration or use: show how the entry puts AnomaPay to use or helps users adopt it | Reads every transfer of AnomaPay's forwarder ([src/core](../src/core)). A check ends in AnomaPay's withdraw or deposit screen ([app.ts](../src/core/app.ts)) or in a payment request built with the AnomaPay SDK ([link.ts](../src/core/link.ts)). A deposit already made can be looked up by its hash ([own.ts](../src/core/own.ts)) | Met, with a limit. The live app opened a request as "Pay the requested amount", 3 USDT, on 23 December 2026. The withdraw and deposit screens sit behind a login and were not tried. The tool sends no transaction, and no payment has been made through it |
-| Real user value: identify the audience and demonstrate the value | People about to deposit to or withdraw from AnomaPay, and people paid through it ([README](../README.md#the-problem)) | Partly met. The counts are real; no outside user has tested it |
-| Ease of use: make privacy easier to use or understand | The first screen reads as one sentence to fill in, with the answer and the next step under it. A scroll scene follows a real amount in, through and out, and ends on what an outsider concludes ([screenshot](watcher.png)) | Met |
-| Quality of the result: coherent, practical, technical depth a plus | [Live site](https://blendcheck.pages.dev/), tests in [test/](../test), [build workflow](../.github/workflows/pages.yml), every row checkable with `npm run data:verify` | Met. Checks the exact amount, deposits up to 1% larger, and the time since the deposit ([timing.ts](../src/core/timing.ts)). Sums are not checked |
+| AnomaPay integration or use: show how the entry puts AnomaPay to use or helps users adopt it | [The app](https://blendcheck.pages.dev/app) finds a wallet's own payments into AnomaPay from its forwarder's live events ([live.ts](../src/core/live.ts)), plans how each comes out ([plan.ts](../src/core/plan.ts)) and opens AnomaPay's withdraw or deposit screen for each amount ([anomapay.ts](../src/app/anomapay.ts)). Payment requests are built with the AnomaPay SDK ([link.ts](../src/core/link.ts)) | Met, with a limit. The live app opened a request as "Pay the requested amount", 3 USDT, on 23 December 2026. The withdraw and deposit screens sit behind a login and were not tried. The tool sends no transaction, and no payment has been made through it |
+| Real user value: identify the audience and demonstrate the value | People who have money in AnomaPay or are about to pay in, and people paid through it. They leave with amounts, days and a calendar file ([README](../README.md#the-problem)) | Partly met. The counts are real; no outside user has tested it |
+| Ease of use: make privacy easier to use or understand | One field: an address or a transaction hash, or a connected wallet with no signature. Each payment gets one plain answer: take it out, wait, split it or keep it inside ([screenshot](payments.png)). The landing page lets anyone try an amount and see what an outsider concludes | Met |
+| Quality of the result: coherent, practical, technical depth a plus | [Live site](https://blendcheck.pages.dev/), tests in [test/](../test), [build workflow](../.github/workflows/pages.yml). The page reads new blocks itself and shows how far it got. Every stored row is checkable with `npm run data:verify` | Met. Checks the exact amount and who paid in since ([timing.ts](../src/core/timing.ts)). Sums are not checked |
 
 | Required link | State |
 |---|---|
 | Codebase | https://github.com/irham3/blendcheck |
-| App website | https://blendcheck.pages.dev/ |
+| App website | https://blendcheck.pages.dev/, the app at https://blendcheck.pages.dev/app |
 | X post | Not posted yet |
 | Video pitch | Recorded, not uploaded yet |

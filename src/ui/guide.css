@@ -53,15 +53,13 @@
 .picks b { font: 620 16px 'JetBrains Mono Variable', monospace; letter-spacing: -0.05em; }
 .picks i { display: flex; }
 .picks svg { width: 22px; height: 22px; margin-right: -5px; color: #a9aeb8; }
-.picks .was svg { color: var(--you); }
 .picks span, .go > span:first-child { color: #d2d5db; font-size: 15px; }
 .go { grid-auto-flow: column; justify-content: end; align-items: center; gap: 16px; }
 .answers { display: grid; gap: 8px; }
-.answers li { display: grid; grid-template-columns: 1.6fr 1fr auto; align-items: center; gap: 28px; padding-right: 24px; border-radius: 14px; background: var(--pale); }
+.answers li { display: grid; grid-template-columns: 1.6fr 1fr; align-items: center; gap: 28px; padding-right: 24px; border-radius: 14px; background: var(--pale); }
 .answers .shot { min-height: 96px; grid-template-columns: 5.5rem 1fr; align-items: center; gap: 20px; }
 .answers .shot i { justify-self: start; padding: 5px 9px; border-radius: 8px; font-style: normal; font-size: 19px; line-height: 1.2; }
 .answers p { font-size: 18px; font-weight: 540; letter-spacing: -0.02em; }
-.answers a { font-size: 15px; text-underline-offset: 4px; }
 .words { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 48px; padding: 40px 24px 72px; }
 .words dt { font-size: 20px; font-weight: 560; letter-spacing: -0.03em; }
 .words dd { margin: 4px 0 0; }
@@ -72,10 +70,9 @@
   .names li > :first-child { grid-row: span 2; margin: 0; }
   .use li { grid-template-columns: 2.5rem 1fr; padding: 24px 8px 8px 24px; }
   .use .shot { grid-column: 1 / -1; margin: 12px 0 0 -16px; }
-  .answers li { grid-template-columns: 1fr auto; padding: 0; gap: 0; }
+  .answers li { grid-template-columns: 1fr; padding: 0; gap: 0; }
   .answers .shot { grid-column: 1 / -1; }
-  .answers p, .answers a { padding: 16px 20px; }
-  .names li + li { border: 0; border-top: 1px solid var(--rail); }
+  .answers p,   .names li + li { border: 0; border-top: 1px solid var(--rail); }
 }
 
 @media (max-width: 700px) {
@@ -86,8 +83,7 @@
   .use .shot { margin-left: -4px; }
   .shot { padding: 18px 16px; }
   .answers .shot { grid-template-columns: 1fr; gap: 12px; }
-  .answers p, .answers a { padding: 14px 16px; }
-  .answers p { font-size: 17px; }
+  .answers p,   .answers p { font-size: 17px; }
   .guide thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .guide tr, .guide tbody th, .guide td { display: block; width: auto; }
   .guide tr { padding: 20px 12px; }
