@@ -49,7 +49,7 @@ function describeState(state: PieceState, piece: Piece, company: Company, now: n
     case 'scheduled':
       return company.joined >= COMPANY ? `Take this out ${date}, so it does not leave together with the one before it` : `Take this out ${date}. ${COMPANY - company.joined} more wallets should have paid in this much by then`
     case 'waiting':
-      return `${wait} to pay in this much. ${when}. If it still says so when you leave, look again on ${dayName(reminderFor(piece, company, now))}`
+      return `${wait} to pay in this much. ${when}. Not ready today? Look again on ${dayName(reminderFor(piece, company, now))}`
     case 'later':
       return piece.date - now > DAY ? `Take this out ${date}, once the one before it is out` : 'Take this out a few days after the one before it'
   }
@@ -186,7 +186,7 @@ function keepPanel(deposit: Flow, pieces: Piece[], { now, example, redraw, leave
       'ul',
       '',
       element('li', 'Send it to a wallet that has never paid in. The same wallet on both sides links the two, whatever the amount'),
-      element('li', 'Keep the days apart. Amounts that leave on the same day can be added up to what you paid in'),
+      element('li', 'Keep the days apart. If they all leave on one day, anyone can add them up to what you paid in'),
       others !== null && element('li', `You also paid in ${others}. Start with that one two days or more after the last amount here`),
       element('li', 'All this makes a match less likely. Nothing makes it impossible'),
     ),

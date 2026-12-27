@@ -19,7 +19,7 @@ export function anomaPayLink(direction: Direction, token: Token, amount: string,
   note.setAttribute('role', 'status')
   anchor.addEventListener('click', () => {
     const say = (start: string, enter: string) => () => {
-      note.textContent = `${start}. AnomaPay is in the other tab. ${steps(enter)}`
+      note.textContent = `${start}. AnomaPay should be open in another tab. ${steps(enter)}`
       appear([note])
     }
     navigator.clipboard.writeText(amount).then(say(`${amount} is copied`, 'paste'), say('This browser blocked the copy', 'type'))
